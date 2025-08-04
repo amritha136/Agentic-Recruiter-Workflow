@@ -1,0 +1,867 @@
+{
+  "name": "Client Side",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Job Requirements ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job description attachment",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf,.jpg,.jpeg,.png,.docx"
+            },
+            {
+              "fieldLabel": "Full Description",
+              "fieldType": "textarea",
+              "placeholder": "paste the description if you don't have any attachment"
+            },
+            {
+              "fieldLabel": "Profile requirement",
+              "fieldType": "textarea",
+              "placeholder": "enter the profile requirement if you don't have the full job description"
+            }
+          ]
+        },
+        "options": {
+          "ignoreBots": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -760,
+        340
+      ],
+      "id": "f6346a82-da2c-4eaf-9124-25058422f9a2",
+      "name": "On form submission",
+      "webhookId": "eb08f676-6f77-4034-8f4d-711fa2f9b882"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "97d3ded2-9f5d-4681-99a7-954a8236ceaf",
+      "name": "Resume extraction",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        160,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "let results = [];\n\nfor (item of items) {\n    for (key of Object.keys(item.binary)) {\n        results.push({\n            json: {\n                fileName: item.binary[key].fileName,\n                fileType: item.binary[key].fileExtension\n            },\n            binary: {\n                data: item.binary[key],\n            }\n        });\n    }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -360,
+        200
+      ],
+      "id": "652c8254-7855-4a68-84f4-3e9446ee69c3",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85d90365-5b2a-42c7-8908-f887cb243264",
+              "name": "inputtext",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        0
+      ],
+      "id": "d6c4f11c-250d-4316-8d54-78e887689b1f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85d90365-5b2a-42c7-8908-f887cb243264",
+              "name": "inputtext",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        200
+      ],
+      "id": "1ab8f2b6-a252-4ca2-98f8-5348e28be3b6",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fileType }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4782634d-7ded-4e00-b730-1a908201af11"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "81f8b5c4-4946-4ac9-b227-1829de2d6c0f",
+                    "leftValue": "={{ $json.fileType }}",
+                    "rightValue": "png",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a837413e-967d-45eb-9037-277cf3f2899d",
+                    "leftValue": "={{ $json.fileType }}",
+                    "rightValue": "docx",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -204,
+        200
+      ],
+      "id": "2091cb84-f29f-4eb1-b61d-eb583353efbf",
+      "name": "Attachment type"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Job description attachment'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "7d1d678e-bcc1-4032-874f-9ad6040d2ee7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1cd65324-e79c-415c-856a-6540e08f0a04",
+                    "leftValue": "={{ $json['Full Description'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a6297892-d438-4c86-be2f-99164450ebad",
+                    "leftValue": "={{ $json['Profile requirement'] }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -540,
+        340
+      ],
+      "id": "28839955-20e3-4d9b-9acd-b6cabd10b994",
+      "name": "Details type"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85d90365-5b2a-42c7-8908-f887cb243264",
+              "name": "inputtext",
+              "value": "={{ $json['Full Description'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        600
+      ],
+      "id": "aa40ba8f-2561-4b0c-85ef-91488afdc8be",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Profile requirement'] }}",
+        "options": {
+          "systemMessage": "=You are an expert agent at writing Job Descriptions using the role description given to you. You have access to tools to research for related job descriptions in the market to take as reference in drafting the Job Description aligned for this role.\n\n## Response guidelines\n- The response should be a well formatted Job Description which includes the skills and knowledge required for the role.\n- Use the research tool available to find the must have skills and good to have skills that would be crucial for the role.\n- The job description should be clear and shouldn't have any ambiguity or conflicting requirements.\n- Include the database knowledge that would be beneficial if it is a technical role\n- Draft your response using the facts in the prompt. Use the research findings only when the related information is not available in the prompt.\n\n## Tools available\n- travily - use this tool to research for job description which is similar to the role requirement.\n\n## Notes\nCurrent Date is {{ $today }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -40,
+        640
+      ],
+      "id": "ec0953e6-0f42-40bf-8f42-df3129ed06a0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -20,
+        860
+      ],
+      "id": "5b2883bf-7638-4720-9c0e-44d8a8063fd6",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "Extract the content from the image",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        0,
+        200
+      ],
+      "id": "293421d8-d927-4686-9ec0-570899ae2205",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an HR consultant who is an expert in analyzing and extracting key summary points from a 'Job Description' provided in the User prompt. The extracted information is used by resume sourcing team to source and evaluate the right and perfect fitment for this role. Always prefer to include data points in the response where available.",
+              "role": "assistant"
+            },
+            {
+              "content": "=Your job is to extract relevant information for each of the output parameters from the Job Description. The information in the output parameters should follow the definition of the fields.\n\n## Response guidelines\n- You must ouput all sections from the job description strictly in json format under 'jdobject' section. \n- Restrict your information on the basis of the information provided in the 'User prompt'.\n\n## Output fields and their definition\n- organisation->The name of the organisation for which the job role is applicable. If you can't identify the name then output as 'TBC'.\n- job_id->Extract the unique ID for this role. If you can't identify the ID from the 'Job Description' then output as 'TBC'.\n- role_title-> Identify a role title (max 5 words) from the 'Job Description' that indicates the type of the candidate profile applicable for the role. The title should be consistent with industry standards and include the primary skill applicable for the role.\n- role_summary->In less than 30 words, create short a persona of an ideal candidate that would be a perfect fit for the role on the basis the 'Job Description'. Include the experience, tools and skills that the persona should have to be successful in the role.\n- primary_skills->List the primary skills required for a candidate to poses in order to be successful for this role. Only output the skill names seperated by comma and the sequence of the skills should be based on the relevance to the role. Don't include additional or good to have skills in this section.\n- secondary_skills->List the secendory skills that is good to have for a candidate that would be beneficial for a candidate to to be successful in this role. These are not the primary skills that are required in order to carry out the job description effectively. Only output the skill names seperated by comma and the sequence of the skills should be based on the relevance to the role.\n- experience->Summarize the overall experience requirements for this role. Include the relevant experience for all the primary skills if mentioned in the job description.\n- tools_knowledge->The output should be in the format of \"1. Tool Name - Primary\" or \"1. Tool Name - Secondary\". The Primary of Secendory should be decided on the relevance of the tool to the primary or secondary skills. Don't leave any tool that is mentioned in the user prompt. The tool names should be in the sequence of it's relevance and improtance to the role/job description. The output should be a single text with each tool written in a seperate line.\n- db_knowledge->Output the database related knowledge that is either required or good to have in order to be effective for executing the job requirements.\n- framework_knowledge->Output the framework related knowledge that is either required or good to have in order to be effective for executing the job requirements.\n- certification_requirements->Output the framework related knowledge that is either required or good to have in order to be effective for executing the job requirements.\n- qualification_requirements\n",
+              "role": "system"
+            },
+            {
+              "content": "=Job Description:\n\n{{ $json.inputtext }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        676,
+        300
+      ],
+      "id": "97e51eb5-aff4-4e4d-a6b1-1cc581acf0b1",
+      "name": "Identify Key job elements",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1977701121,
+          "mode": "list",
+          "cachedResultName": "Sheet4",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=1977701121"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "org_name": "={{ $json.message.content.jdobject.organisation }}",
+            "role_title": "={{ $json.message.content.jdobject.role_title }}",
+            "role_summary": "={{ $json.message.content.jdobject.role_summary }}",
+            "primary_skills": "={{ $json.message.content.jdobject.primary_skills }}",
+            "tools_knowledge": "={{ $json.message.content.jdobject.tools_knowledge }}",
+            "framework_knowledge": "={{ $json.message.content.jdobject.framework_knowledge }}",
+            "certification_requirement": "={{ $json.message.content.jdobject.certification_requirements }}",
+            "qualification_requirement": "={{ $json.message.content.jdobject.qualification_requirements }}",
+            "overall_experience": "={{ $json.message.content.jdobject.experience }}",
+            "secondary_skills": "={{ $json.message.content.jdobject.secondary_skills }}",
+            "db_knowledge": "={{ $json.message.content.jdobject.db_knowledge }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "org_name",
+              "displayName": "org_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role_title",
+              "displayName": "role_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role_summary",
+              "displayName": "role_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "overall_experience",
+              "displayName": "overall_experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "primary_skills",
+              "displayName": "primary_skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "secondary_skills",
+              "displayName": "secondary_skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tools_knowledge",
+              "displayName": "tools_knowledge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "db_knowledge",
+              "displayName": "db_knowledge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "framework_knowledge",
+              "displayName": "framework_knowledge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "certification_requirement",
+              "displayName": "certification_requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification_requirement",
+              "displayName": "qualification_requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1060,
+        300
+      ],
+      "id": "1d8b674a-184a-49d3-bf0b-4ce48fe8162f",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to perform research on skills, experience and knowledge required for a job profile",
+        "workflowId": {
+          "__rl": true,
+          "value": "AWmhyodWuolE8z60",
+          "mode": "list",
+          "cachedResultName": "TravilyResearch"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        100,
+        860
+      ],
+      "id": "3a62fcad-cacb-4c64-9551-5442bb287564",
+      "name": "travily"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        160,
+        400
+      ],
+      "id": "b17043ec-b1cf-4e60-8b1d-54e8da36d33a",
+      "name": "OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85d90365-5b2a-42c7-8908-f887cb243264",
+              "name": "inputtext",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        400
+      ],
+      "id": "e794b96b-3b14-4b78-813f-39484788f49f",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        380,
+        200
+      ],
+      "id": "5359628a-4701-42ec-9a27-f4065fd4bf5b",
+      "name": "Wait",
+      "webhookId": "3f9eb608-7ead-4ba0-ab88-30299855b7e3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Details type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume extraction": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Attachment type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Identify Key job elements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attachment type": {
+      "main": [
+        [
+          {
+            "node": "Resume extraction",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Details type": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Identify Key job elements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Key job elements": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "travily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Identify Key job elements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Identify Key job elements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "16d401ba-ce56-4299-a31c-478a1313e5cc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "498f468c22e291288b9acfaee5bb42b3a5a3494875f785b361de83e06acec5b6"
+  },
+  "id": "bW8l7gSx6wZkrnLz",
+  "tags": []
+}

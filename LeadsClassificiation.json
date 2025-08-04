@@ -1,0 +1,1982 @@
+{
+  "name": "LeadsClassificiation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Job Application",
+        "formDescription": "Please fill the following details.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf"
+            },
+            {
+              "fieldLabel": "resume details",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -720,
+        900
+      ],
+      "id": "34b32c1a-a77d-4784-a8a1-b43c9c2c6bc2",
+      "name": "Form",
+      "webhookId": "622c2b95-6143-41df-addf-6435a923d761"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -580,
+        1140
+      ],
+      "id": "4834b8ed-56f5-4bcf-9b01-be28950cc6ac",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "BnCKWC7wn7zkf8kR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Already hired",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        64,
+        180
+      ],
+      "id": "bca94692-b148-46dc-ac87-226a9824f16a",
+      "name": "Already Hired",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pw9kVMTXul7DQ3nJ",
+          "name": "Amritha Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"matched_profile\": {\n    \"job_role\": \"Data Analyst, Finance\",\n    \"score\": 4.25,\n    \"score_interpretation\": \"Strong fit\",\n    \"rationale\": \"The candidate has relevant primary skills in SQL and Python, which align with the technical tools required for the Data Analyst role. Additionally, the involvement in real-time e-commerce dashboards and analysis projects demonstrates appropriate domain experience. Their academic background in engineering, alongside certifications in data analysis, strengthens their fit for this position.\"}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        184,
+        180
+      ],
+      "id": "6523d332-76b9-468f-a293-9b55c371b1fe",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Educational Qualifications : {{ $json.output['Educational Qualification'] }}\nprimary_skills: {{ $json.output['Primary Skills'] }}\n\nsecondary_skills: {{ $json.output['Secondary Skills'] }} \n\ntools: {{ $json.output.Tools }} \n\ndb_knowledge: {{ $json.output['Database Knowledge'] }} \n\nframework_knowledge: {{ $json.output.Frameworks }}\n\nadditional_skills: {{ $json.output['Skills extracted from Job'] }}, {{ $json.output['Skills extracted from Project'] }}\n\ndomain_experience: {{ $json.output['Project Use Case'] }}\n\ncertifications : {{ $json.output.Certifications }}\n\nexperience : {{ $json.output['Role Experience+Tenure'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an excellent recruiter. Your job is to use the 'Already Hired' tool and find matching requirements for the candidate whose details are provided to you.\n\n## Context\n- You are supposed to compare the given inputs with the information in the 'Already Hired' tool.\n- Evaluate the similarity for each of the sections against the data available from the 'Already Hired' tool.\n- You must think critically to match the candidate details against the requirements to come up with the matching score.\n- You're supposed to give the job role, score, score_interpretation and rationale for only one job role which fits the candidate best and gives the highest fitment score.\n\n\n## Output guidelines\n- Always output data in JSON format inside a 'matched_profile' object.\n- Always include the job role, score, score_interpretation and rationale in the output.\n- Output should be sorted by the score from highest to lowest.\n- Job role should include the organisation name along with the role title.\n\n## Tools\n- 'Already Hired' - Use this tool to get the parameters for the request.\n\n## Scoring guidelines\n\n### Scale: 0 to 5 (0 = Not present, 5 = Best)\n### Weight: Each category is assigned a weight based on its importance to the role\n### Final Score = ∑ (Score × Weight)\n\n#### Primary Skills (Weight: 30%)\n##### Scoring Table\nScore\tDescription\n0\tSkill not present\n1\tMinimal exposure\n2\tSome hands-on experience\n3\tCompetent with supervision or support\n4\tStrong hands-on experience\n5\tExpert level, can mentor others and architect solutions\n\n#### Secondary Skills (Weight: 15%)\n##### Scoring Table\nScore\tDescription\n0\tNot aware / no exposure\n1\tTheoretical knowledge only\n2\tBeginner level, minimal hands-on\n3\tIntermediate, can apply in context\n4\tStrong proficiency\n5\tVery strong, regularly used in prior roles\n\n#### Tools Knowledge (Weight: 10%)\n##### Scoring Table\nScore\tDescription\n0\tNo experience\n1\tAwareness only\n2\tLimited use\n3\tComfortable with day-to-day use\n4\tProficient, used in real projects\n5\tAdvanced, customized tools or trained others\n\n#### Database Knowledge (Weight: 15%)\n##### Scoring Table\nScore\tDescription\n0\tNo exposure\n1\tBasic queries only\n2\tFamiliar with CRUD and simple joins\n3\tComfortable with complex queries, indexing\n4\tOptimized performance, normalization, backups\n5\tDeep expertise, design, scaling, tuning\n\n#### Framework Knowledge (Weight: 15%)\n##### Scoring Table\nScore\tDescription\n0\tNot familiar\n1\tHeard of it / read documentation\n2\tBeginner-level exposure\n3\tUsed in real projects with guidance\n4\tIndependently implemented major components\n5\tDesigned, customized, and mentored on the framework\n\n#### Relevant Experience (Weight: 15%)\n##### Scoring Table\nScore\tDescription\n0\tGap of more than 10 years with demand\n1\tGap of 7-10 years with demand\n2\tGap of 5-7 years with demand\n3\tGap of 3-5 years with demand\n4\tGap of 1-2 years with demand\n5\tMatches the demand\n\n#### Example calculation\nCategory\tCandidate Score\tWeight\tWeighted Score\nPrimary Skills\t4\t30%\t1.2\nSecondary Skills\t3\t15%\t0.45\nTools Knowledge\t4\t10%\t0.4\nDatabase Knowledge\t3\t15%\t0.45\nFramework Knowledge\t4\t15%\t0.6\nRelevant Experience\t5\t15%\t0.75\nTotal\t—\t100%\t3.85 / 5\n\n#### Interpretation of Final Score\n4.5 – 5.0: Excellent fit\n4.0 – 4.49: Strong fit\n3.5 – 3.99: Moderate fit, possible with some support or training\n< 3.5: Below expectations, may not be suitable\n\n## Final Notes\n- Don't assume the presence of any skills which is not mentioned in demand or candidate's profile.\n- Current date is {{ $today }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        36,
+        -40
+      ],
+      "id": "4dcd7810-7436-41b1-928d-601284ee09dc",
+      "name": "Profile Similarity",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 515569342,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=515569342"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Score_1": "={{ $json.data[0].overall_score }}",
+            "Matching req_1": "={{ $json.data[0].reference_id }}",
+            "Rationale_1": "={{ $json.data[0].score_rationale }}",
+            "Matching req_2": "={{ $json.data[1].reference_id }}",
+            "Score_2": "={{ $json.data[1].overall_score }}",
+            "Rationale_2": "={{ $json.data[1].score_rationale }}",
+            "Matching req_3": "={{ $json.data[2].reference_id }}",
+            "Score_3": "={{ $json.data[2].overall_score }}",
+            "Rationale_3": "={{ $json.data[2].score_rationale }}"
+          },
+          "matchingColumns": [
+            "Name of Candidate"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Profile",
+              "displayName": "Profile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Primary skills",
+              "displayName": "Primary skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Secondary skills",
+              "displayName": "Secondary skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Database",
+              "displayName": "Database",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Framework",
+              "displayName": "Framework",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Certification",
+              "displayName": "Certification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualification",
+              "displayName": "Qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Domain expertise",
+              "displayName": "Domain expertise",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Project experience",
+              "displayName": "Project experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Matching req_1",
+              "displayName": "Matching req_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score_1",
+              "displayName": "Score_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rationale_1",
+              "displayName": "Rationale_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Matching req_2",
+              "displayName": "Matching req_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score_2",
+              "displayName": "Score_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rationale_2",
+              "displayName": "Rationale_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Matching req_3",
+              "displayName": "Matching req_3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score_3",
+              "displayName": "Score_3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rationale_3",
+              "displayName": "Rationale_3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Profile similarity score",
+              "displayName": "Profile similarity score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Similarity rationale",
+              "displayName": "Similarity rationale",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        3500,
+        880
+      ],
+      "id": "591d0d06-e74a-4aef-9929-97a2512e55f9",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        490,
+        60
+      ],
+      "id": "d7d2055a-371c-414b-8d51-16a52a0f0254",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Primary skills: \n{{ $json.output.matchcriteria.primary_skills }}\n\n\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are an excellent recruiter. Your job is to use the 'primary_skills' tool evaluate the primary skills of a candidate against the primary skill required for a job role.\n\n## Instructions\n- Use the primary skills of the candidate and compare against the primary skills required for the job and provide a score based on the definition of the score range.\n- output the score for all job requirements.\n- Score the skills against all the job 'ref_id' and output the data in json format with one item for each of the reference id.\n\n## Primary Skill Evaluation\n#### Score Range\n0\tnone of the skills are matching\n5\t100% skills matching\n**score must be within this range**\n\n## Additional context\n- Don't assume the presence of any skills which is not mentioned in candidate's profile.\n- it's mandatory to include all reference_id in your response even if the score is 0. don't miss any.\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        260,
+        560
+      ],
+      "id": "8a9a0456-bf83-4093-afb1-43b91de9a9ac",
+      "name": "score primary skills"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Read data related to requirements for a job role",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145682655,
+          "mode": "list",
+          "cachedResultName": "role_demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=145682655"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        2540,
+        260
+      ],
+      "id": "0399dfd3-ef4a-44cc-81a8-5a168b91787d",
+      "name": "Demand1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"matchdemand\": [\n    {\n      \"role_title\": \"JLL-10+ years senior front end developer-react & Next.js\",\n      \"score\": \"4.1 - Strong fit\",\n      \"rationale\": \"The candidate has 14 years of experience in developing front-end applications using React, next.js, HTML and css but doesn't match the other primary skills like textscript, C#, Git etc. The profile also matches the secondary skill reqyuirements along with very string match on database knowledge and React framework knowledge based on their project experience. The candidate has over 14+ years of experience although the requirement is for 10+ years\"\n    },\n    {\n      \"role_title\": \"SHL-3+ years junior front end developer-react and angular\",\n      \"score\": \"3.4 - Moderate fit, possible with some support or training\",\n      \"rationale\": \"The candidate candidates profile is missing the primary skill requirement for Angular and textscript but rest of the skills are matching. The project and domain experience matches with the framework and tools requirement. The experience of the candidate is way above the job requirement of 3+ years.\"\n    },\n    {\n      \"role_title\": \"BNY-5+ years Data Engineer-Databricks\",\n      \"score\": \"2.4 - Below expectations, may not be suitable\",\n      \"rationale\": \"Some of the secondary skills of the candidate matches but the overall fitment is low because <20% of the primary skills match and <10% of the tools and framework knowledge are matching.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2660,
+        260
+      ],
+      "id": "bac92433-39a4-4184-8a8b-e74e5036e37c",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Educational Qualifications : {{ $json.output['Educational Qualification'] }}\nPrimary skills: {{ $json.output['Primary Skills'] }}\n\nAdditional skills: {{ $json.output['Secondary Skills'] }} \n\nTools: {{ $json.output.Tools }} \n\nDB knowledge: {{ $json.output['Database Knowledge'] }} \n\nframework knowledge: {{ $json.output.Frameworks }}\n\nadditional_skills: {{ $json.output['Skills extracted from Job'] }}, {{ $json.output['Skills extracted from Project'] }}\n\ndomain_experience: {{ $json.output['Project Use Case'] }}\n\ncertifications : {{ $json.output.Certifications }}\n\nexperience : {{ $json.output['Role Experience+Tenure'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are an excellent recruiter. Your job is to use the 'Demand' tool to find matching requirements for the candidate whose details are provided to you.\n\n## Instructions\n- Use the 'Demand' tool to get the primary skills, secondary skills, tool knowledge, db knowledge and framework knowledge required for every job requirement.\n- Use the candidate skills and knowledge provided in the prompt to evaluate the fitment score. Think critically to match the applicability of the candidate skill with the requirement.\n- Always output data in JSON format inside a 'matchdemand' object under the fields 'role_title', 'score' and 'rationale'.\n- The 'role_title' should be the concatenation of the 'org_name' and 'role_title' as per the data in 'Demand' tool, 'score' field should have the score and it's interpretation as per the scoring mechanism below and 'rationale' field should include a description to detail the reason for the score.\n- Never include your thought process and the steps you are taking and only output in the required format.\n- output a maximum of 3 items in the 'matchdemand' object.\n\n## Tools\n- 'Demand' - Use this tool to get the details for all the job requirements.\n\n## Scoring guidelines\n\n### Scale: 0 to 5 (0 = Not present, 5 = Best)\n### Weight: Each category is assigned a weight based on its importance to the role\n### Final Score = ∑ (Score × Weight)\n\n#### Primary Skills (Weight: 30%)\n##### Scoring Table\nScore\tDescription\n0\tnone of the skills are matching\n1\tupto 20% skills matching\n2\tupto 40% skills matching\n3\tupto 60% skills matching\n4\tupto 70% skills matching\n5\tmore than 70% skills matching\n\n#### Secondary Skills (Weight: 10%)\n##### Scoring Table\nScore\tDescription\n0\tnone of the skills are matching\n1\tupto 20% skills matching\n2\tupto 40% skills matching\n3\tupto 60% skills matching\n4\tupto 70% skills matching\n5\tmore than 70% skills matching\n\n#### Tools Knowledge (Weight: 15%)\n##### Scoring Table\nScore\tDescription\n0\tnone of the tools are matching\n1\tupto 20% tools matching\n2\tupto 40% tools matching\n3\tupto 60% tools matching\n4\tupto 70% tools matching\n5\tmore than 70% tools matching\n\n#### Database Knowledge (Weight: 10%)\n##### Scoring Table\nScore\tDescription\n0\tNo relevant experience on the requirement\n1\tentry level experience on the requirement\n2\tproject experience might me applicable to the requirement\n3\thands on experience on the requirement\n4\tsenior level experience on the requirement\n5\tmatches the requirement suitably\n\n#### Framework Knowledge (Weight: 25%)\n##### Scoring Table\nScore\tDescription\n0\tNo relevant experience on the requirement\n1\tentry level experience on the requirement\n2\tproject experience might me applicable to the requirement\n3\thands on experience on the requirement\n4\tsenior level experience on the requirement\n5\tmatches the requirement suitably\n\n#### Relevant Experience (Weight: 10%)\n##### Scoring Table\nScore\tDescription\n0\tGap of more than 10 years with demand\n1\tGap of 7-10 years with demand\n2\tGap of 5-7 years with demand\n3\tGap of 3-5 years with demand\n4\tGap of 1-2 years with demand\n5\tMatches the demand\n\n#### Example calculation\nCategory\tCandidate Score\tWeight\tWeighted Score\nPrimary Skills\t4\t30%\t1.2\nSecondary Skills\t3\t15%\t0.45\nTools Knowledge\t4\t10%\t0.4\nDatabase Knowledge\t3\t15%\t0.45\nFramework Knowledge\t4\t15%\t0.6\nRelevant Experience\t5\t15%\t0.75\nTotal\t—\t100%\t3.85 / 5\n\n#### Interpretation of Final Score\n4.5 – 5.0: Excellent fit\n4.0 – 4.49: Strong fit\n3.5 – 3.99: Moderate fit, possible with some support or training\n< 3.5: Below expectations, may not be suitable\n\n## Additional context\n- Always match the primary skills and tool requirements with the primary skills and tools of the candidate and secondary skill requirements with secondary skills. Don't mix the two while matching.\n- Always sort the response based on the matching score from highest to lowest.\n- Give a maximum of 3 results in the json object but don't include matches with less than a score of 2.1\n- Don't assume the presence of any skills which is not mentioned in demand or candidate's profile.\n- Current date is {{ $today }}\n\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "29d7386d-51d8-4b54-9ef5-d6a835a9282e",
+      "name": "score primary skills1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"primarymatch\": [\n    {\n      \"reference_id\" : \"JLL-UI-01072025\",\n      \"primary_score\": \"4.2\",\n      \"primary_rationale\": \"The candidate's primary skills in Azure Data Factory, Databricks, SQL, and Apache Spark align perfectly with the job's primary skills, which are also Azure Data Factory, Azure Databricks, SQL, and Apache Spark.\"\n    },\n    {\n      \"reference_id\" : \"JLL-NET-01072025\",\n      \"primary_score\": \"3.2\",\n      \"primary_rationale\": \"The candidate's experience with Azure Data Factory and Databricks is relevant, but the lack of AWS proficiency results in a slightly lower score.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        760
+      ],
+      "id": "c3c7395e-ee09-4818-9a16-99cc36ad916f",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"secondarymatch\": [\n    {\n      \"reference_id\" : \"JLL-UI-01072025\",\n      \"secondary_score\": \"4.3\",\n      \"secondary_rationale\": \"The candidate's secondary skills in Azure Data Factory, Databricks, SQL, and Apache Spark align perfectly with the job's primary skills, which are also Azure Data Factory, Azure Databricks, SQL, and Apache Spark.\"\n    },\n    {\n      \"reference_id\" : \"JLL-NET-01072025\",\n      \"secondary_score\": \"3.1\",\n      \"secondary_rationale\": \"The candidate's experience with Azure Data Factory and Databricks is relevant, but the lack of AWS proficiency results in a slightly lower score.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        1100
+      ],
+      "id": "74449f66-1490-4236-8975-b143d444e1bc",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Secondary skills: \n{{ $json.output.matchcriteria.secondary_skills }}\n\n\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are an excellent recruiter. Your job is to use the 'secondary_skills' tool evaluate the secondary skills of a candidate against the secondary skills required for a job role.\n\n## Instructions\n- Use the secondary skills of the candidate and compare against the secondary skills required for the job and provide a score based on the definition of the score range. \n- Score the skills against all the job 'ref_id' and output the data in json format with one item for each of the reference id.\n\n## Secondary Skill Evaluation\n#### Score Range\n0\tnone of the skills are matching\n5\tmore than 100% skills matching or secondary skills are not mentioned\n**score must be within this range**\n\n## Additional context\n- Don't assume the presence of any skills which is not mentioned in demand or candidate's profile.\n- it's mandatory to include all reference_id in your response. don't miss any.\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        260,
+        880
+      ],
+      "id": "dbea1543-14fe-40f2-ad51-cf75324bbd06",
+      "name": "score secondary skills"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"toolmatch\": [\n    {\n      \"reference_id\" : \"JLL-UI-01072025\",\n      \"tool_score\": \"4.3\",\n      \"tool_rationale\": \"The candidate's secondary skills in Azure Data Factory, Databricks, SQL, and Apache Spark align perfectly with the job's primary skills, which are also Azure Data Factory, Azure Databricks, SQL, and Apache Spark.\"\n    },\n    {\n      \"reference_id\" : \"JLL-NET-01072025\",\n      \"tool_score\": \"3.1\",\n      \"tool_rationale\": \"The candidate's experience with Azure Data Factory and Databricks is relevant, but the lack of AWS proficiency results in a slightly lower score.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        1460
+      ],
+      "id": "b1dcf2ac-9611-44ca-8422-042ad5e0ec28",
+      "name": "Structured Output Parser4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tools experience: \n{{ $json.output.matchcriteria.tools_used }}\n\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are an excellent recruiter. Your job is to evaluate the  experience of a candidate on their tools against the tools knowledge required for a job role.\n\n## Instructions\n- Use the tools knowledge of the candidate and compare against the tools knowledge required for the job and provide a score based on the definition of the score range. \n- Score the all the job 'ref_id' and output the data in json format with one item for each of the reference id.\n\n## Tools Evaluation\n#### Score Range\n0\tnone of the tools are matching\n5\t100% tools matching or not specific tools mentioned in the job requirement\n**score must be within this range**\n\n\n## Additional context\n- Don't assume the presence of any skills which is not mentioned in demand or candidate's profile.\n- it's mandatory to include all reference_id in your response. don't miss any.\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        260,
+        1220
+      ],
+      "id": "ab5d671a-908d-4800-9c1d-46caaf09a019",
+      "name": "score tools"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "get the primary skills for each of the job requirements",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145682655,
+          "mode": "list",
+          "cachedResultName": "role_demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=145682655"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        460,
+        760
+      ],
+      "id": "b7673338-4b39-45b3-9f94-07bfed822bcf",
+      "name": "primary_skills",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get the secondary skills required for the job requests",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145682655,
+          "mode": "list",
+          "cachedResultName": "role_demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=145682655"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        440,
+        1100
+      ],
+      "id": "b3e90565-6459-4c97-904d-f703e2d00235",
+      "name": "secondary_skills",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get the tools knowledge required for the job requirements",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145682655,
+          "mode": "list",
+          "cachedResultName": "role_demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=145682655"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        380,
+        1460
+      ],
+      "id": "5bdae26b-d84a-432e-a90c-382fa4cfeeb9",
+      "name": "tools_requirement",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"frameworkmatch\": [\n    {\n      \"reference_id\" : \"JLL-UI-01072025\",\n      \"framework_score\": \"4.3\",\n      \"framework_rationale\": \"The candidate's secondary skills in Azure Data Factory, Databricks, SQL, and Apache Spark align perfectly with the job's primary skills, which are also Azure Data Factory, Azure Databricks, SQL, and Apache Spark.\"\n    },\n    {\n      \"reference_id\" : \"JLL-NET-01072025\",\n      \"framework_score\": \"3.1\",\n      \"framework_rationale\": \"The candidate's experience with Azure Data Factory and Databricks is relevant, but the lack of AWS proficiency results in a slightly lower score.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        1900
+      ],
+      "id": "154081ab-ce9e-42dc-9dce-f68391150d1f",
+      "name": "Structured Output Parser5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tools experience: \n{{ $json.output.matchcriteria.framework_knowledge }}\n\n\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are an excellent recruiter. Your job is to evaluate the  experience of a candidate on their framework knowledge against the framework knowledge required for a job role.\n\n## Instructions\n- Use the framework knowledge of the candidate and compare against the framework knowledge required for the job and provide a score based on the definition of the score range. \n- Score the all the job 'ref_id' and output the data in json format with one item for each of the reference id.\n\n## Framework Evaluation\n#### Score Range\n0\tnone of the frameworks are matching\n5\t100% framework requirement is matching or no specific framework requirment mentioned for the job\n**score must be within this range**\n\n## Additional context\n- Don't assume the presence of any skills which is not mentioned in demand or candidate's profile.\n- it's mandatory to include all reference_id in your response. don't miss any.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        300,
+        1640
+      ],
+      "id": "1d33a8e9-af59-4a5a-bb1e-ae734f7dd429",
+      "name": "score framework"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.frameworkmatch",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        780,
+        1640
+      ],
+      "id": "498c5db6-570f-4e99-8e12-25de8486ed88",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.toolmatch",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        780,
+        1220
+      ],
+      "id": "80aeb4e5-4057-4e92-9615-747ce51c5a7b",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.secondarymatch",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        760,
+        880
+      ],
+      "id": "4c871a21-412d-4d63-8b18-6ca2234bd5ca",
+      "name": "Split Out2"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.primarymatch",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        760,
+        560
+      ],
+      "id": "c012b58a-0c27-43ab-9558-533f3d0e9551",
+      "name": "Split Out3"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 6,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1680,
+        820
+      ],
+      "id": "15b94a46-10b0-4196-bd8f-6e224cc843c4",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "46ce5313-daae-4b9d-93a3-536f2f18fa32",
+              "leftValue": "={{ $json.primary_score }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1880,
+        880
+      ],
+      "id": "627b40cd-08ac-4d75-8f19-07153da18529",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1940,
+        1180
+      ],
+      "id": "96f0d4f7-c531-44db-ba0f-966584761780",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "BnCKWC7wn7zkf8kR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"matchdemand\": [\n    {\n      \"reference_id\": \"JLL-UI-01072025\",\n      \"overall_score\": \"4.1 - Strong fit\",\n      \"score_rationale\": \"The candidate has 14 years of experience in developing front-end applications using React, next.js, HTML and css but doesn't match the other primary skills like textscript, C#, Git etc. The profile also matches the secondary skill reqyuirements along with very string match on database knowledge and React framework knowledge based on their project experience. The candidate has over 14+ years of experience although the requirement is for 10+ years\"\n    },\n    {\n      \"reference_id\": \"SHL-UI-01072025\",\n      \"overall_score\": \"3.4 - Moderate fit, possible with some support or training\",\n      \"score_rationale\": \"The candidate candidates profile is missing the primary skill requirement for Angular and textscript but rest of the skills are matching. The project and domain experience matches with the framework and tools requirement. The experience of the candidate is way above the job requirement of 3+ years.\"\n    },\n    {\n      \"reference_id\": \"BNY-UI-01072025\",\n      \"overall_score\": \"2.4 - Below expectations, may not be suitable\",\n      \"score_rationale\": \"Some of the secondary skills of the candidate matches but the overall fitment is low because <20% of the primary skills match and <10% of the tools and framework knowledge are matching.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2460,
+        1200
+      ],
+      "id": "598cf832-e2d9-463d-bbe9-c8e3a10805eb",
+      "name": "Structured Output Parser6"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "overall_score",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        2780,
+        880
+      ],
+      "id": "8fb553c2-d8fd-4b12-97be-3704d2f97562",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.matchdemand",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        880
+      ],
+      "id": "fd40d50d-55f3-40df-b3c8-4b06020f13e6",
+      "name": "Split Out4"
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        3020,
+        880
+      ],
+      "id": "54e1fbb7-45d1-48d1-a596-791aacd24303",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3240,
+        880
+      ],
+      "id": "4d495aa9-1949-435c-beba-8e3599af410e",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Candidate Resume:\n{{ $json['resume details'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are a helpful AI assistant who specializes in analysing candidate resume to extract key information for checking fitment with job requirements.\n\n## Instructions\n- From the available resume analyze and output the following information\n  1. primary_skills, \n  2. secondary skills, \n  3. tools_used, \n  4. database_knowledge, \n  5. framework_knowledge\n  6. experience\n- 'primary_skills' are the most relevant skills that the candidate have with respect to their job/project experience. All the relvant skills should be listed separated by ','.\n- 'secondary_skills' are the skills that the candidate have which don't directly align with the job profile / experience but are mentioned in the resume. \n- 'tools_used' are the name of the softwares, tools and systems used by the candidate\n- 'database_knowledge' are the key concepts and framework about database that the candidate has mentioned in their resume\n- 'framework_knowledge' are the technical frameworks that the candidate has a knowledge of\n- 'experience' should outline the overall experience along with the specific role based experience mentioned in the resume. Keep the summary concise as <role>-<years of experience in numbers> and in the decending order of their experience.\n\n## Additional context\n- tools and skills should be separated by ',' and arranged in the order of relevance.\n- 1 year = 1 year, 6 months = 0.5 year\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -340,
+        900
+      ],
+      "id": "9d6fd6a6-2e2f-4037-906a-693319c5a0ea",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"matchcriteria\": {\n    \"primary_skills\": \"Selenium, Java, BDD, GCP, Automation Testing, Quality Assurance\",\n    \"secondary_skills\": \"Apache Airflow, Agile, Postman, Jira, Confluence, Zephyr, Bitbucket\",\n    \"tools_used\": \"GCP Big Query, MySQL, Oracle DB\",\n    \"database_knowledge\": \"BDD framework, Selenium framework\",\n    \"framework_knowledge\": \"California\",\n    \"experience\": \"Overall experience - 5 years\\\\nQuality Engineering Analyst - 0.5 year\\\\nSystem Engineer - 4 years\\\\nSystem Administrator - 1 year\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        1160
+      ],
+      "id": "b446ae30-0f8f-4ddf-bedb-a1d505dcf35f",
+      "name": "Structured Output Parser7"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        1020
+      ],
+      "id": "47f76614-3d02-473d-a642-5956caa6ffa3",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "BnCKWC7wn7zkf8kR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -100,
+        1900
+      ],
+      "id": "7fe01a05-7b71-418d-b283-5d4b801affaa",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "BnCKWC7wn7zkf8kR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "reference_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        980,
+        560
+      ],
+      "id": "16c4d675-ff3b-4b49-ada3-8cae1efb9b8b",
+      "name": "Sort1"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "reference_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        980,
+        880
+      ],
+      "id": "e0ba8e40-d9ea-417d-8f89-fe4f6fbacc37",
+      "name": "Sort2"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "reference_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        1220
+      ],
+      "id": "815264cf-3831-4735-b5bf-5b9ee3cc4471",
+      "name": "Sort3"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "reference_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        1640
+      ],
+      "id": "372e6797-9beb-422e-a29c-e781d5fb24a8",
+      "name": "Sort4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Reference ID: {{ $json.reference_id }}\nPrimary Skills:\nScore - {{ $json.primary_score }}\nScore Rationale: {{ $json.primary_rationale }}\n\nSecondary Skills:\nScore - {{ $json.secondary_score }}\nScore Rationale: {{ $json.secondary_rationale }}\n\nTools Knowledge:\nScore - {{ $json.tool_score }}\nScore Rationale: {{ $json.tool_rationale }}\n\nFramework Knowledge:\nScore - {{ $json.framework_score }}\nScore Rationale: {{ $json.framework_rationale }}\n\nDatabase Knowledge:\nScore - {{ $json.db_score }}\nScore Rationale: {{ $json.db_rationale }}\nExperience Match:\nScore - {{ $json.experience_score }}\nScore Rationale: {{ $json.experience_rationale }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYour job is to create a final assessment score with rationale based on the calculation methodology mentioned below.\n\n## Instructions\n- Score for each category is provided to you for a given reference_id\n- Follow the scoring guidelines to calculate the overall fitment score for the job reference id.\n- Write an overall rationale justifying the fitment of the candidate for the role.\n- output the reference id of the job, overall score and the rationale.\n\n\n## Scoring guidelines\n\n### Score: 0 to 5\n### Weight: Each category is assigned a weight based on its importance to the role\n\n### Weight: Each category is assigned a weight based on its importance to the role\n- Primary Skills (Weight: 30%)\n- Secondary Skills (Weight: 5%)\n- Tools Knowledge (Weight: 20%)\n- Framework Knowledge (Weight: 25%)\n- Database Knowledge (Weight: 10%)\n- Experience Match (Weight: 10%)\n\n### Final Score = ∑ (Score × Weight)\n\n#### Example calculation\nCategory\tCandidate Score\tWeight\tWeighted Score\nPrimary Skills\t4\t30%\t1.2\nSecondary Skills\t3\t5%\t0.15\nTools Knowledge\t4\t20%\t0.8\nFramework Knowledge\t4\t25%\t1\nDatabase Knowledge\t2\t10%\t0.2\nExperience Match\t4\t10%\t0.4\nTotal\t—\t100%\t3.75 / 5\n\n#### Interpretation of Final Score\n4.5 – 5.0: Excellent fit\n4.0 – 4.49: Strong fit\n3.5 – 3.99: Moderate fit, possible with some support or training\n< 3.5: Below expectations, may not be suitable\n\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        2180,
+        880
+      ],
+      "id": "225e4a27-4352-4306-8595-8b0d302b4070",
+      "name": "overall fitment score"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"toolmatch\": [\n    {\n      \"reference_id\" : \"JLL-UI-01072025\",\n      \"db_score\": \"4.3\",\n      \"db_rationale\": \"The candidate's secondary skills in Azure Data Factory, Databricks, SQL, and Apache Spark align perfectly with the job's primary skills, which are also Azure Data Factory, Azure Databricks, SQL, and Apache Spark.\"\n    },\n    {\n      \"reference_id\" : \"JLL-NET-01072025\",\n      \"db_score\": \"3.1\",\n      \"db_rationale\": \"The candidate's experience with Azure Data Factory and Databricks is relevant, but the lack of AWS proficiency results in a slightly lower score.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        2340
+      ],
+      "id": "3ce48d42-3f3c-4232-9f1f-02025b6d2a0b",
+      "name": "Structured Output Parser8"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"experiencematch\": [\n    {\n      \"reference_id\" : \"JLL-UI-01072025\",\n      \"experience_score\": \"4.3\",\n      \"experience_rationale\": \"The candidate's secondary skills in Azure Data Factory, Databricks, SQL, and Apache Spark align perfectly with the job's primary skills, which are also Azure Data Factory, Azure Databricks, SQL, and Apache Spark.\"\n    },\n    {\n      \"reference_id\" : \"JLL-NET-01072025\",\n      \"experience_score\": \"3.1\",\n      \"experience_rationale\": \"The candidate's experience with Azure Data Factory and Databricks is relevant, but the lack of AWS proficiency results in a slightly lower score.\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        2780
+      ],
+      "id": "8484f488-4243-4512-8bc7-87dce8bdacd3",
+      "name": "Structured Output Parser9"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.experiencematch",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        820,
+        2520
+      ],
+      "id": "bda208a9-73c5-4c00-bcdb-cf95c6e95293",
+      "name": "Split Out5"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.toolmatch",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        820,
+        2100
+      ],
+      "id": "e08f3c10-8cb3-4437-b8c8-ac6f6f6e9066",
+      "name": "Split Out6"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -60,
+        2780
+      ],
+      "id": "29209c71-bcf7-4945-a9b8-89aafa8b4348",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "BnCKWC7wn7zkf8kR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "reference_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        2100
+      ],
+      "id": "58d8a418-e560-426b-9e36-df770bb6a99b",
+      "name": "Sort5"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "reference_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        2520
+      ],
+      "id": "e3fe0900-57d9-4149-bbbd-ac62ab0c12ea",
+      "name": "Sort6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Database knowledge: \n{{ $json.output.matchcriteria.database_knowledge }}\n\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are an excellent recruiter. Your job is to evaluate the  experience of a candidate on their database knowledge against the database knowledge required for a job role.\n\n## Instructions\n- Use the database knowledge of the candidate and compare against the database knowledge required for the job and provide a score based on the definition of the score range. \n- Score the all the job 'ref_id' and output the data in json format with one item for each of the reference id.\n\n## Tools Evaluation\n#### Score Range\n0\tnone of the tools are matching\n5\t100% databse knowledge matching or not specific database knowledge mentioned in the job requirement\n**score must be within this range**\n\n## Additional context\n- Don't assume the presence of any skills which is not mentioned in demand or candidate's profile.\n- it's mandatory to include all reference_id in your response. don't miss any."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        300,
+        2100
+      ],
+      "id": "308fb379-dfc2-4e89-9787-43173624868c",
+      "name": "score databse"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Experience: \n{{ $json.output.matchcriteria.experience }}\n\n\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Purpose\nYou are an excellent recruiter. Your job is to evaluate the  relevant experience of a candidate against the experience required for a job role.\n\n## Instructions\n- Use the experience of the candidate which is relevant to the job and provide a score based on the definition of the score range. \n- Score the all the job 'ref_id' and output the data in json format with one item for each of the reference id.\n\n## Tools Evaluation\n#### Score Range\n0\trelevant experience deviates by 100% or more\n5\trelevant experience is either exact match or a deviation of 1 year\n**score must be within this range**\n\n## Additional context\n- Don't assume the presence of any skills which is not mentioned in demand or candidate's profile.\n- it's mandatory to include all reference_id in your response. don't miss any."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        300,
+        2520
+      ],
+      "id": "eb823ae6-03ba-41f7-8dd3-37bbc72d799b",
+      "name": "score experience"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get the database knowledge required for the job requirements",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145682655,
+          "mode": "list",
+          "cachedResultName": "role_demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=145682655"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        420,
+        2340
+      ],
+      "id": "fbb9f27c-c544-4bf0-9609-0ca413b27e0c",
+      "name": "database_requirement",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get the framework knowledge required for the job requirements",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145682655,
+          "mode": "list",
+          "cachedResultName": "role_demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=145682655"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        460,
+        1900
+      ],
+      "id": "140b7286-cae0-4872-af00-c0410f6caf4e",
+      "name": "framework_requirement",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get the experience required for the job requirements",
+        "documentId": {
+          "__rl": true,
+          "value": "1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y",
+          "mode": "list",
+          "cachedResultName": "AI Resource Demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 145682655,
+          "mode": "list",
+          "cachedResultName": "role_demand",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1L80pqCiHB15UI1yyCddHB01ZUmablieGrc3p8Npyn-Y/edit#gid=145682655"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        500,
+        2780
+      ],
+      "id": "3efc97df-f621-4330-a017-0b30779c13ac",
+      "name": "experience_requirement",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IsS6xwa0bOG0HRsu",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Hired": {
+      "ai_tool": [
+        [
+          {
+            "node": "Profile Similarity",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Profile Similarity",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Similarity": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        []
+      ]
+    },
+    "score primary skills": {
+      "main": [
+        [
+          {
+            "node": "Split Out3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demand1": {
+      "ai_tool": [
+        [
+          {
+            "node": "score primary skills1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "score primary skills1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "score primary skills",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "score secondary skills",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "score tools",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "primary_skills": {
+      "ai_tool": [
+        [
+          {
+            "node": "score primary skills",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "secondary_skills": {
+      "ai_tool": [
+        [
+          {
+            "node": "score secondary skills",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tools_requirement": {
+      "ai_tool": [
+        [
+          {
+            "node": "score tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser5": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "score framework",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "score framework": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "score tools": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "score secondary skills": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out3": {
+      "main": [
+        [
+          {
+            "node": "Sort1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out2": {
+      "main": [
+        [
+          {
+            "node": "Sort2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Sort3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Sort4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "overall fitment score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "overall fitment score",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser6": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "overall fitment score",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out4": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser7": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "score primary skills",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "score secondary skills",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "score tools",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "score framework",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "score databse",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "score experience",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "score primary skills",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "score secondary skills",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "score tools",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "score framework",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort2": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Sort3": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Sort4": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "overall fitment score": {
+      "main": [
+        [
+          {
+            "node": "Split Out4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser8": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "score databse",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser9": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "score experience",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out5": {
+      "main": [
+        [
+          {
+            "node": "Sort6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out6": {
+      "main": [
+        [
+          {
+            "node": "Sort5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "score databse",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "score experience",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "score databse": {
+      "main": [
+        [
+          {
+            "node": "Split Out6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "score experience": {
+      "main": [
+        [
+          {
+            "node": "Split Out5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "database_requirement": {
+      "ai_tool": [
+        [
+          {
+            "node": "score databse",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "framework_requirement": {
+      "ai_tool": [
+        [
+          {
+            "node": "score framework",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "experience_requirement": {
+      "ai_tool": [
+        [
+          {
+            "node": "score experience",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort5": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Sort6": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3b585e0f-290b-4546-b8e5-a2d0e39dab88",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "498f468c22e291288b9acfaee5bb42b3a5a3494875f785b361de83e06acec5b6"
+  },
+  "id": "A612ejWr7nwXBxR5",
+  "tags": []
+}

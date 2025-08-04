@@ -1,0 +1,2904 @@
+{
+  "name": "Candidate Resume Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://linkedin-data-api.p.rapidapi.com/get-profile-data-by-url",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json['LinkedIn Profile'] }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "linkedin-data-api.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "f75e4558ddmshd09ce652cf787e9p1be05fjsnaafbb8a30644"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        78,
+        420
+      ],
+      "id": "076931ed-eced-474c-847a-aec79dc720bf",
+      "name": "LinkedIn Scraper",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Resume",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        720
+      ],
+      "id": "763902fa-fb84-437d-8d71-685a4d8a4e27",
+      "name": "Extract from Resume"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1979787814,
+          "mode": "list",
+          "cachedResultName": "Client Req",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=1979787814"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        936,
+        790
+      ],
+      "id": "757286e0-8656-4a93-bba5-b94dce082b33",
+      "name": "Client Req",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Already hired",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1056,
+        790
+      ],
+      "id": "f5a2feb8-9873-4c55-9263-dd365d1a6c53",
+      "name": "Already Hired",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n        \"Role 1\": \"Junior Data Analyst\",\n        \"Likelihood Precentage 1\": \"75%\",\n        \"Rationalization 1\": \"Skills in Python and SQL match well with entry-level analytical responsibilities.\",\n\n        \"Role 2\": \"Healthcare Data Analyst\",\n        \"Likelihood Precentage 2\": \"70%\",\n        \"Rationalization 2\": \"Experience in mental health and data tools like SPSS suits healthcare data needs.\",\n\n        \"Role 3\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 3\": \"65%\",\n        \"Rationalization 3\": \"Strong educational background and research certifications align with academic data tasks.\",\n  \n        \"Role 4\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 4\": \"65%\",\n        \"Rationalization 4\": \"Strong educational background and research certifications align with academic data tasks.\",\n  \n        \"Role 5\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 5\": \"65%\",\n        \"Rationalization 5\": \"Strong educational background and research certifications align with academic data tasks.\",\n  \n        \"Role 6\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 6\": \"65%\",\n        \"Rationalization 6\": \"Strong educational background and research certifications align with academic data tasks.\",\n  \n        \"Role 7\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 7\": \"65%\",\n        \"Rationalization 7\": \"Strong educational background and research certifications align with academic data tasks.\",\n  \n        \"Role 8\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 8\": \"65%\",\n        \"Rationalization 8\": \"Strong educational background and research certifications align with academic data tasks.\",\n  \n        \"Job Role\": \"Junior Data Analyst\",\n        \"Similarity\": \"75%\",\n        \"Reason\": \"Skills in Python and SQL match well with entry-level analytical responsibilities.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1176,
+        790
+      ],
+      "id": "a64fecba-3a8e-4cdf-89db-165e85f427fa",
+      "name": "Output Parser"
+    },
+    {
+      "parameters": {
+        "formTitle": "Job Application",
+        "formDescription": "Please fill the following details.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Full name"
+            },
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf"
+            },
+            {
+              "fieldLabel": "LinkedIn Profile"
+            },
+            {
+              "fieldLabel": "GitHub Profile"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -440,
+        570
+      ],
+      "id": "2a7f3eb6-2c7e-4046-9073-867e8c1eb4fb",
+      "name": "Form",
+      "webhookId": "622c2b95-6143-41df-addf-6435a923d761"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE",
+          "mode": "list",
+          "cachedResultName": "Resume Extractor - Final Output",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2060796733,
+          "mode": "list",
+          "cachedResultName": "Final Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE/edit#gid=2060796733"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name of Candidate": "={{ $json.output_2.Name.toTitleCase() }}",
+            "Phone number": "={{ $json.output_2['Phone Number'] }}",
+            "Email-id": "={{ $json.output_2['Email id'] }}",
+            "LinkedIn Headline": "={{ $json.headline_1 }}",
+            "LinkedIn Username": "={{ $json.username_1 }}",
+            "LinkedIn Location": "={{ $json.geo_1.full }}",
+            "College (Most Recent)": "={{ $json.educations_1[0].schoolName }}",
+            "Degree (Most Recent)": "={{ $json.educations_1[0].degree }}",
+            "Graduation Year (w/o formula)": "={{ $json.educations_1[0].end.year }}",
+            "Company 1": "={{ $json.position_1[0].companyName }}",
+            "Industry 1": "={{ $json.position_1[0].companyIndustry }}",
+            "Duration 1 (w/o formula)": "={{ $json.position_1[0].start.year }} - {{ $json.position_1[0].end.year }}",
+            "Company 2": "={{ $json.position_1[1].companyName }}",
+            "Industry 2": "={{ $json.position_1[1].companyIndustry }}",
+            "Duration 2 (w/o formula)": "={{ $json.position_1[1].start.year }} - {{ $json.position_1[1].end.year }}",
+            "Company 3": "={{ $json.position_1[2].companyName }}",
+            "Industry 3": "={{ $json.position_1[2].companyIndustry }}",
+            "Duration 3 (w/o formula)": "={{ $json.position_1[2].start.year }} - {{ $json.position_1[2].end.year }}",
+            "Company 4": "={{ $json.position_1[3].companyName }}",
+            "Industry 4": "={{ $json.position_1[3].companyIndustry }}",
+            "Duration 4 (w/o formula)": "={{ $json.position_1[3].start.year }} - {{ $json.position_1[3].end.year }}",
+            "Skills extracted from LinkedIn": "={{ $json.skills_1.map(skill => skill.name).slice(0,15).join(\", \") }}",
+            "Certifications extracted from LinkedIn": "={{ $json.certifications_1.map(certifications => certifications.name).slice(0,15).join(\", \") }}",
+            "Location": "={{ $json.output_2.Location }}",
+            "Educational Qualifications": "={{ $json.output_2['Educational Qualification'] }}",
+            "Primary Skills": "={{ $json.output_2['Primary Skills'] }}",
+            "Secondary Skills": "={{ $json.output_2['Secondary Skills'] }}",
+            "Tools": "={{ $json.output_2.Tools }}",
+            "Most recent job role": "={{ $json.output_2['Most recent job role'] }}",
+            "Certifications": "={{ $json.output_2.Certifications }}",
+            "Job Experience Role and Tenure": "={{ $json.output_2['Role Experience+Tenure'] }}",
+            "Job Domain": "={{ $json.output_2['Job Domain'] }}",
+            "Skills extracted from Job Experience": "={{ $json.output_2['Skills extracted from Job'] }}",
+            "Project Domain": "={{ $json.output_2['Project Domain'] }}",
+            "Project Use-case": "={{ $json.output_2['Project Use Case'] }}",
+            "Skills extracted from Project": "={{ $json.output_2['Skills extracted from Project'] }}",
+            "Project Demand": "={{ $json.output_2['Project demand'] }}",
+            "Database Knowledge": "={{ $json.output_2['Database Knowledge'] }}",
+            "Frameworks": "={{ $json.output_2.Frameworks }}"
+          },
+          "matchingColumns": [
+            "Name of Candidate"
+          ],
+          "schema": [
+            {
+              "id": "Name of Candidate",
+              "displayName": "Name of Candidate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email-id",
+              "displayName": "Email-id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role-1",
+              "displayName": "Role-1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Likelihood 1",
+              "displayName": "Likelihood 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Rationalization 1",
+              "displayName": "Rationalization 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Role 2",
+              "displayName": "Role 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Likelihood 2",
+              "displayName": "Likelihood 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Rationalization 2",
+              "displayName": "Rationalization 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Role 3",
+              "displayName": "Role 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Likelihood 3",
+              "displayName": "Likelihood 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Rationalization 3",
+              "displayName": "Rationalization 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Profile Similarity - Role",
+              "displayName": "Profile Similarity - Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Rationalization",
+              "displayName": "Rationalization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Educational Qualifications",
+              "displayName": "Educational Qualifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Primary Skills",
+              "displayName": "Primary Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Secondary Skills",
+              "displayName": "Secondary Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tools",
+              "displayName": "Tools",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Database Knowledge",
+              "displayName": "Database Knowledge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Frameworks",
+              "displayName": "Frameworks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Certifications",
+              "displayName": "Certifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Most recent job role",
+              "displayName": "Most recent job role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Experience Role and Tenure",
+              "displayName": "Job Experience Role and Tenure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Domain",
+              "displayName": "Job Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills extracted from Job Experience",
+              "displayName": "Skills extracted from Job Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project Domain",
+              "displayName": "Project Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project Use-case",
+              "displayName": "Project Use-case",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills extracted from Project",
+              "displayName": "Skills extracted from Project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project Demand",
+              "displayName": "Project Demand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Username",
+              "displayName": "LinkedIn Username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Headline",
+              "displayName": "LinkedIn Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Location",
+              "displayName": "LinkedIn Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company 1",
+              "displayName": "Company 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry 1",
+              "displayName": "Industry 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration 1",
+              "displayName": "Duration 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 1 (w/o formula)",
+              "displayName": "Duration 1 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company 2",
+              "displayName": "Company 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry 2",
+              "displayName": "Industry 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration 2",
+              "displayName": "Duration 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 2 (w/o formula)",
+              "displayName": "Duration 2 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company 3",
+              "displayName": "Company 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry 3",
+              "displayName": "Industry 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration 3",
+              "displayName": "Duration 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 3 (w/o formula)",
+              "displayName": "Duration 3 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company 4",
+              "displayName": "Company 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry 4",
+              "displayName": "Industry 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration 4",
+              "displayName": "Duration 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 4 (w/o formula)",
+              "displayName": "Duration 4 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "College (Most Recent)",
+              "displayName": "College (Most Recent)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Degree (Most Recent)",
+              "displayName": "Degree (Most Recent)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Graduation Year",
+              "displayName": "Graduation Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Graduation Year (w/o formula)",
+              "displayName": "Graduation Year (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills extracted from LinkedIn",
+              "displayName": "Skills extracted from LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Certifications extracted from LinkedIn",
+              "displayName": "Certifications extracted from LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        596,
+        570
+      ],
+      "id": "546fd5c7-8e01-45ee-8446-4787c55255f4",
+      "name": "Candidate Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE",
+          "mode": "list",
+          "cachedResultName": "Resume Extractor - Final Output",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2060796733,
+          "mode": "list",
+          "cachedResultName": "Final Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE/edit#gid=2060796733"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name of Candidate": "={{ $('Candidate Data').item.json['Name of Candidate'] }}",
+            "Role-1": "={{ $json.output['Role 1'] }}",
+            "Likelihood 1": "={{ $json.output['Likelihood Precentage 1'] }}",
+            "Rationalization 1": "={{ $json.output['Rationalization 1'] }}",
+            "Role 2": "={{ $json.output['Role 2'] }}",
+            "Likelihood 2": "={{ $json.output['Likelihood Precentage 2'] }}",
+            "Rationalization 2": "={{ $json.output['Rationalization 2'] }}",
+            "Role 3": "={{ $json.output['Role 3'] }}",
+            "Likelihood 3": "={{ $json.output['Likelihood Precentage 3'] }}",
+            "Rationalization 3": "={{ $json.output['Rationalization 3'] }}",
+            "Profile Similarity - Role": "={{ $('Similarity Calculator').item.json.output['Job Role'] }} ({{ $('Similarity Calculator').item.json.output.Similarity }})",
+            "Rationalization": "={{ $('Similarity Calculator').item.json.output.Reason }}"
+          },
+          "matchingColumns": [
+            "Name of Candidate"
+          ],
+          "schema": [
+            {
+              "id": "Name of Candidate",
+              "displayName": "Name of Candidate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email-id",
+              "displayName": "Email-id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Role-1",
+              "displayName": "Role-1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 1",
+              "displayName": "Likelihood 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 1",
+              "displayName": "Rationalization 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role 2",
+              "displayName": "Role 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 2",
+              "displayName": "Likelihood 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 2",
+              "displayName": "Rationalization 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role 3",
+              "displayName": "Role 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 3",
+              "displayName": "Likelihood 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 3",
+              "displayName": "Rationalization 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Profile Similarity - Role",
+              "displayName": "Profile Similarity - Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization",
+              "displayName": "Rationalization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Educational Qualifications",
+              "displayName": "Educational Qualifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Primary Skills",
+              "displayName": "Primary Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Secondary Skills",
+              "displayName": "Secondary Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Tools",
+              "displayName": "Tools",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Database Knowledge",
+              "displayName": "Database Knowledge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Frameworks",
+              "displayName": "Frameworks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Certifications",
+              "displayName": "Certifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Most recent job role",
+              "displayName": "Most recent job role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Experience Role and Tenure",
+              "displayName": "Job Experience Role and Tenure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Domain",
+              "displayName": "Job Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Skills extracted from Job Experience",
+              "displayName": "Skills extracted from Job Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Project Domain",
+              "displayName": "Project Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Project Use-case",
+              "displayName": "Project Use-case",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Skills extracted from Project",
+              "displayName": "Skills extracted from Project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Project Demand",
+              "displayName": "Project Demand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn Username",
+              "displayName": "LinkedIn Username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn Headline",
+              "displayName": "LinkedIn Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn Location",
+              "displayName": "LinkedIn Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 1",
+              "displayName": "Company 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 1",
+              "displayName": "Industry 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 1",
+              "displayName": "Duration 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 1 (w/o formula)",
+              "displayName": "Duration 1 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 2",
+              "displayName": "Company 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 2",
+              "displayName": "Industry 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 2",
+              "displayName": "Duration 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 2 (w/o formula)",
+              "displayName": "Duration 2 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 3",
+              "displayName": "Company 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 3",
+              "displayName": "Industry 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 3",
+              "displayName": "Duration 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 3 (w/o formula)",
+              "displayName": "Duration 3 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 4",
+              "displayName": "Company 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 4",
+              "displayName": "Industry 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 4",
+              "displayName": "Duration 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 4 (w/o formula)",
+              "displayName": "Duration 4 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "College (Most Recent)",
+              "displayName": "College (Most Recent)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Degree (Most Recent)",
+              "displayName": "Degree (Most Recent)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Graduation Year",
+              "displayName": "Graduation Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Graduation Year (w/o formula)",
+              "displayName": "Graduation Year (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Skills extracted from LinkedIn",
+              "displayName": "Skills extracted from LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1816,
+        420
+      ],
+      "id": "eab15ff9-335e-4269-80c2-cb95b7bdafb9",
+      "name": "Similarity Check",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1979787814,
+          "mode": "list",
+          "cachedResultName": "Client Req",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=1979787814"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        -320,
+        180
+      ],
+      "id": "e322cbcc-363e-42e6-aec6-8212bcc0002a",
+      "name": "Client Req1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Already hired",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        -200,
+        180
+      ],
+      "id": "31d12581-636e-4bb0-a5c6-ac7ec40e0738",
+      "name": "Already Hired1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        180
+      ],
+      "id": "206cc8cd-c05b-4463-ae7d-152b48cc3175",
+      "name": "OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n        \"Role 1\": \"Junior Data Analyst\",\n        \"Likelihood Precentage 1\": \"75%\",\n        \"Rationalization 1\": \"Skills in Python and SQL match well with entry-level analytical responsibilities.\",\n\n        \"Role 2\": \"Healthcare Data Analyst\",\n        \"Likelihood Precentage 2\": \"70%\",\n        \"Rationalization 2\": \"Experience in mental health and data tools like SPSS suits healthcare data needs.\",\n\n        \"Role 3\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 3\": \"65%\",\n        \"Rationalization 3\": \"Strong educational background and research certifications align with academic data tasks.\",\n\n        \"Job Role\": \"Junior Data Analyst\",\n        \"Similarity\": \"75%\",\n        \"Reason\": \"Skills in Python and SQL match well with entry-level analytical responsibilities.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        180
+      ],
+      "id": "4213b6ab-c296-48e7-bf26-e305327b2dc4",
+      "name": "Output Parser1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE",
+          "mode": "list",
+          "cachedResultName": "Resume Extractor - Final Output",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2060796733,
+          "mode": "list",
+          "cachedResultName": "Final Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1C2MZVZlwu7fOWjKnLPIf5iEBzF6zE9vd6l3s1Fb5oxE/edit#gid=2060796733"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name of Candidate": "={{ $('Candidate Data').item.json['Name of Candidate'] }}",
+            "Role-1": "={{ $json.output['Role 1'] }}",
+            "Likelihood 1": "={{ $json.output['Likelihood Precentage 1'] }}",
+            "Rationalization 1": "={{ $json.output['Rationalization 1'] }}",
+            "Role 2": "={{ $json.output['Role 2'] }}",
+            "Likelihood 2": "={{ $json.output['Likelihood Precentage 2'] }}",
+            "Rationalization 2": "={{ $json.output['Rationalization 2'] }}",
+            "Role 3": "={{ $json.output['Role 3'] }}",
+            "Likelihood 3": "={{ $json.output['Likelihood Precentage 3'] }}",
+            "Rationalization 3": "={{ $json.output['Rationalization 3'] }}",
+            "Profile Similarity - Role": "={{ $json.output['Job Role'] }} ({{ $json.output.Similarity }})",
+            "Rationalization": "={{ $json.output.Reason }}"
+          },
+          "matchingColumns": [
+            "Name of Candidate"
+          ],
+          "schema": [
+            {
+              "id": "Name of Candidate",
+              "displayName": "Name of Candidate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email-id",
+              "displayName": "Email-id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Role-1",
+              "displayName": "Role-1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 1",
+              "displayName": "Likelihood 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 1",
+              "displayName": "Rationalization 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role 2",
+              "displayName": "Role 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 2",
+              "displayName": "Likelihood 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 2",
+              "displayName": "Rationalization 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role 3",
+              "displayName": "Role 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 3",
+              "displayName": "Likelihood 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 3",
+              "displayName": "Rationalization 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Profile Similarity - Role",
+              "displayName": "Profile Similarity - Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization",
+              "displayName": "Rationalization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Educational Qualifications",
+              "displayName": "Educational Qualifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Primary Skills",
+              "displayName": "Primary Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Secondary Skills",
+              "displayName": "Secondary Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Tools",
+              "displayName": "Tools",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Database Knowledge",
+              "displayName": "Database Knowledge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Frameworks",
+              "displayName": "Frameworks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Certifications",
+              "displayName": "Certifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Most recent job role",
+              "displayName": "Most recent job role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Experience Role and Tenure",
+              "displayName": "Job Experience Role and Tenure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Domain",
+              "displayName": "Job Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Skills extracted from Job Experience",
+              "displayName": "Skills extracted from Job Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Project Domain",
+              "displayName": "Project Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Project Use-case",
+              "displayName": "Project Use-case",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Skills extracted from Project",
+              "displayName": "Skills extracted from Project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Project Demand",
+              "displayName": "Project Demand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn Username",
+              "displayName": "LinkedIn Username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn Headline",
+              "displayName": "LinkedIn Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn Location",
+              "displayName": "LinkedIn Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 1",
+              "displayName": "Company 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 1",
+              "displayName": "Industry 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 1",
+              "displayName": "Duration 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 1 (w/o formula)",
+              "displayName": "Duration 1 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 2",
+              "displayName": "Company 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 2",
+              "displayName": "Industry 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 2",
+              "displayName": "Duration 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 2 (w/o formula)",
+              "displayName": "Duration 2 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 3",
+              "displayName": "Company 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 3",
+              "displayName": "Industry 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 3",
+              "displayName": "Duration 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 3 (w/o formula)",
+              "displayName": "Duration 3 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company 4",
+              "displayName": "Company 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry 4",
+              "displayName": "Industry 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 4",
+              "displayName": "Duration 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Duration 4 (w/o formula)",
+              "displayName": "Duration 4 (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "College (Most Recent)",
+              "displayName": "College (Most Recent)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Degree (Most Recent)",
+              "displayName": "Degree (Most Recent)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Graduation Year",
+              "displayName": "Graduation Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Graduation Year (w/o formula)",
+              "displayName": "Graduation Year (w/o formula)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Skills extracted from LinkedIn",
+              "displayName": "Skills extracted from LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        120,
+        -40
+      ],
+      "id": "df25c98d-8632-4fc4-90f4-edb2c15ce0ff",
+      "name": "Similarity Check1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2041577240,
+          "mode": "list",
+          "cachedResultName": "Similarity Profile",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=2041577240"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name of Candidate": "={{ $('Candidate Data').item.json['Name of Candidate'] }}",
+            "Role-1": "={{ $json.output['Role 1'] }}",
+            "Likelihood 1": "={{ $json.output['Likelihood Precentage 1'] }}",
+            "Rationalization 1": "={{ $json.output['Rationalization 1'] }}",
+            "Role 2": "={{ $json.output['Role 2'] }}",
+            "Likelihood 2": "={{ $json.output['Likelihood Precentage 2'] }}",
+            "Rationalization 2": "={{ $json.output['Rationalization 2'] }}",
+            "Role 3": "={{ $json.output['Role 3'] }}",
+            "Likelihood 3": "={{ $json.output['Likelihood Precentage 3'] }}",
+            "Rationalization 3": "={{ $json.output['Rationalization 3'] }}",
+            "Role-4": "={{ $json.output['Role 4'] }}",
+            "Likelihood 4": "={{ $json.output['Likelihood Precentage 4'] }}",
+            "Rationalization 4": "={{ $json.output['Rationalization 4'] }}",
+            "Role-5": "={{ $json.output['Role 5'] }}",
+            "Likelihood 5": "={{ $json.output['Likelihood Precentage 5'] }}",
+            "Rationalization 5": "={{ $json.output['Rationalization 5'] }}",
+            "Role-6": "={{ $json.output['Role 6'] }}",
+            "Likelihood 6": "={{ $json.output['Likelihood Precentage 6'] }}",
+            "Rationalization 6": "={{ $json.output['Rationalization 6'] }}",
+            "Role-7": "={{ $json.output['Role 7'] }}",
+            "Likelihood 7": "={{ $json.output['Likelihood Precentage 7'] }}",
+            "Rationalization 7": "={{ $json.output['Rationalization 7'] }}",
+            "Role-8": "={{ $json.output['Role 8'] }}",
+            "Likelihood 8": "={{ $json.output['Likelihood Precentage 8'] }}",
+            "Rationalization 8": "={{ $json.output['Rationalization 8'] }}",
+            "Profile Similarity - Role": "={{ $json.output['Job Role'] }} ({{ $json.output.Similarity }})",
+            "Rationalization": "={{ $json.output.Reason }}"
+          },
+          "matchingColumns": [
+            "Name of Candidate"
+          ],
+          "schema": [
+            {
+              "id": "Name of Candidate",
+              "displayName": "Name of Candidate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Role-1",
+              "displayName": "Role-1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 1",
+              "displayName": "Likelihood 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 1",
+              "displayName": "Rationalization 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role 2",
+              "displayName": "Role 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 2",
+              "displayName": "Likelihood 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 2",
+              "displayName": "Rationalization 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role 3",
+              "displayName": "Role 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 3",
+              "displayName": "Likelihood 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 3",
+              "displayName": "Rationalization 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role-4",
+              "displayName": "Role-4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 4",
+              "displayName": "Likelihood 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 4",
+              "displayName": "Rationalization 4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role-5",
+              "displayName": "Role-5",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 5",
+              "displayName": "Likelihood 5",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 5",
+              "displayName": "Rationalization 5",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role-6",
+              "displayName": "Role-6",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 6",
+              "displayName": "Likelihood 6",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 6",
+              "displayName": "Rationalization 6",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role-7",
+              "displayName": "Role-7",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 7",
+              "displayName": "Likelihood 7",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 7",
+              "displayName": "Rationalization 7",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role-8",
+              "displayName": "Role-8",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likelihood 8",
+              "displayName": "Likelihood 8",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization 8",
+              "displayName": "Rationalization 8",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Profile Similarity - Role",
+              "displayName": "Profile Similarity - Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rationalization",
+              "displayName": "Rationalization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1486,
+        720
+      ],
+      "id": "8ca6fed0-77e3-4425-b316-9163127255a7",
+      "name": "Similarity for all Client Req",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1376,
+        540
+      ],
+      "id": "97fd2e16-96eb-491e-a88e-7013e5d6a5e2",
+      "name": "OpenAI 2",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        790
+      ],
+      "id": "91f2a020-493a-4c6c-88e4-58538fdec08f",
+      "name": "OpenAI 1",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4",
+          "mode": "list",
+          "cachedResultName": "Resume Parameters",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2041577240,
+          "mode": "list",
+          "cachedResultName": "Similarity Profile",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g-Kwqde5vcVqp9lkzaSGlUza2q3_JJqs8MaZFLeJb-4/edit#gid=2041577240"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        1496,
+        540
+      ],
+      "id": "be0effb4-4d19-4afe-8cc8-756cea845daf",
+      "name": "Full Client Req %",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n        \"Role 1\": \"Junior Data Analyst\",\n        \"Likelihood Precentage 1\": \"75%\",\n        \"Rationalization 1\": \"Skills in Python and SQL match well with entry-level analytical responsibilities.\",\n\n        \"Role 2\": \"Healthcare Data Analyst\",\n        \"Likelihood Precentage 2\": \"70%\",\n        \"Rationalization 2\": \"Experience in mental health and data tools like SPSS suits healthcare data needs.\",\n\n        \"Role 3\": \"Academic Research Assistant\",\n        \"Likelihood Precentage 3\": \"65%\",\n        \"Rationalization 3\": \"Strong educational background and research certifications align with academic data tasks.\"\n  \n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        540
+      ],
+      "id": "9ce7795f-c436-40b0-a4b6-0b42f80b9442",
+      "name": "Parser"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Extract from Resume').item.json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Name",
+              "description": "Extract the full name of the candidate from the resume."
+            },
+            {
+              "name": "Phone Number",
+              "description": "The candidate's contact number, preferably in international format (e.g., +91...), extracted from the resume."
+            },
+            {
+              "name": "Email id",
+              "description": "The candidate's e-mail address extracted from the resume."
+            },
+            {
+              "name": "Location",
+              "description": "The city or location mentioned in the resume as the candidate’s current place of residence."
+            },
+            {
+              "name": "Educational Qualification",
+              "description": "Summary of your academic career. The candidate's academic background including degrees, institutions, years, CGPA. Each college/institution details in separate lines."
+            },
+            {
+              "name": "Primary Skills",
+              "description": "Extract the skills and softwares mentioned that you think are primarily used by the candidate. Mention all the primary skills that can be extracted from the candidate's resume."
+            },
+            {
+              "name": "Secondary Skills",
+              "description": "Extract the skills and softwares mentioned that you think are secondarily used by the candidate. Mention all the secondary skills that can be extracted from the candidate's resume."
+            },
+            {
+              "name": "Certifications",
+              "description": "Extract and mention all the Certifications that can be extracted from the resume in decreasing order of time, i.e. first one to be mentioned is the most recent one and the last one to be the oldest certification done by the candidate."
+            },
+            {
+              "name": "Tools",
+              "description": "Extract and mention all the Tools that can be extracted from the resume and are used by the candidate."
+            },
+            {
+              "name": "Database Knowledge",
+              "description": "From the resume, extract and mention all the databases that the candidate is familiar with."
+            },
+            {
+              "name": "Frameworks",
+              "description": "Extract and mention all the frameworks that the candidate is familiar with."
+            },
+            {
+              "name": "Most recent job role",
+              "description": "Extract the text from the candidate's resume and find the name of the most recent or current job role of the candidate."
+            },
+            {
+              "name": "Role Experience+Tenure",
+              "description": "Mention the roles held by the candidate at each previous work or internship experience in separate lines. Also add the tenure in brackets next to each role, taking 1 year=1 year and 6 months=0.5 years. Calculate the tenure in values with one decimal place. Make sure the grammar is correct for the usage of either singular or plural of the word \"year\".|"
+            },
+            {
+              "name": "Job Domain",
+              "description": "Extract information about candidate's previous work or internship experiences. Mention the domain of each experience in separate lines."
+            },
+            {
+              "name": "Skills extracted from Job",
+              "description": "Extract information about candidate's previous work or internship experiences. Mention the technical skills and soft skills together of each experience in separate lines."
+            },
+            {
+              "name": "Project Domain",
+              "description": "Extract the details of each project mentioned in the resume. Extract and give me the top 2 domains of each project from these options : Agriculture, Aerospace, Automotive, Biotechnology, Chemicals, Communication Services, Construction, Consumer Discretionary, Consumer Staples, Education, E-commerce, Electrical/Electronic Manufacturing, Energy (including Oil and Gas, Renewable Energy), Entertainment, Financial Services (including Banking, Capital Markets, Insurance, Fintech), Food and Beverages, Government, Healthcare, Hospitality, Information Technology (including Software, Hardware, AI, Cloud Computing), Industrial Manufacturing, Legal Services, Logistics, Manufacturing, Media, Mining, Pharmaceuticals, Professional Services, Real Estate, Retail, Telecommunications, Tourism, Transportation, Utilities.|Also, explain why you have chosen that domain."
+            },
+            {
+              "name": "Project Use Case",
+              "description": "Extract the details of each project mentioned in the resume. Extract and give me 1 to 3 use cases of each project that is applicable in the domain of the industry. Also, Extract and give me 2 industrial applications of each project done by the candidate."
+            },
+            {
+              "name": "Skills extracted from Project",
+              "description": "Extract the details of each project mentioned in the resume. Extract and give me the Technical and Soft skills used in the project in separate lines for each project."
+            },
+            {
+              "name": "Project demand",
+              "description": "Using the Project Domain and Project Use case, determine if each project is in-demand or not. The answer should only be either \"In demand\" or \"Not in demand\"."
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm. \nOnly extract relevant information from the text. \nRespond only with a valid JSON object. \nDo not include any explanation, extra text, code formatting, or conversational message. \nDo not add phrases like “Let me know if you need more help.\" or \" Sure, here is a revised version of your JSON response, formatted to match the given JSON schema: ```json\"\nYou must always return valid JSON fenced by a markdown code block. Do not return any additional text.\n\nReturn only valid JSON. Do not include any explanation or markdown formatting. Do not wrap your response in triple backticks. The response must start and end with a single JSON object."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        0,
+        720
+      ],
+      "id": "677c4dc5-e070-47e5-9796-9807a45edf97",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        88,
+        940
+      ],
+      "id": "08f1c9ad-bedf-4b8a-9c4d-b537cb0b3f0e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        376,
+        570
+      ],
+      "id": "628f98a7-9d7f-4c69-a67a-d3ae2f413197",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Educational Qualifications : {{ $json['Educational Qualifications'] }}\nSkills and Tools: {{ $json['Primary Skills'] }}, {{ $json['Secondary Skills'] }}, {{ $json.Tools }}, {{ $json['Database Knowledge'] }}, {{ $json.Frameworks }}, {{ $json['Skills extracted from Job Experience'] }}, {{ $json['Skills extracted from Project'] }}\nDomain : {{ $json['Job Domain'] }}, {{ $json['Project Domain'] }}\nUse case : {{ $json['Project Use-case'] }}\nCertifications : {{ $json.Certifications }}\nExperience : {{ $json['Job Experience Role and Tenure'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an excellent recruiter. \n\nFirst, you are supposed to compare the given inputs with the corresponding fields in the \"Client Req\" Sheet attached as tool. \nFor each Job Title given in the Client Req sheet, you must return: Job Title, Likelihood percentage and a Rationalization within 40 words. The Job Title should have the same name as that given in the Job Title column in the sheet tool and it should be in the same order.\n\nSecondly, you are supposed to compare the given inputs with the corresponding fields in the \"Already Hired\" Sheet attached as tool. \nYou must return ONE role that best matches the candidate. For the role, provide: Job Role, percentage of Similarity and Reason within 40 words."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        908,
+        570
+      ],
+      "id": "8b4c973f-7b7e-4edd-9b19-1630570d76c8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an excellent information extractor and ranker. With the given 8 fields of each: Role, Likelihood Percentage and Rationalization, compare the all the 8 Likelihood Percentages and rank the top 3 roles in the same format: Role, Likelihood Percentage and Rationalization for each of them in separate lines."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1408,
+        320
+      ],
+      "id": "604a898a-b961-41e8-800b-b99cbbb65b45",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Educational Qualifications : {{ $json['Educational Qualifications'] }}\nSkills and Tools: {{ $json['Primary Skills'] }}, {{ $json['Secondary Skills'] }}, {{ $json.Tools }}, {{ $json['Database Knowledge'] }}, {{ $json.Frameworks }}, {{ $json['Skills extracted from Job Experience'] }}, {{ $json['Skills extracted from Project'] }}\nDomain : {{ $json['Job Domain'] }}, {{ $json['Project Domain'] }}\nUse case : {{ $json['Project Use-case'] }}\nCertifications : {{ $json.Certifications }}\nExperience : {{ $json['Job Experience Role and Tenure'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an excellent recruiter. \n\nFirst, you are supposed to compare the given inputs with the corresponding fields in the \"Client Req\" Sheet attached as tool. \nYou must return at least TWO roles and maximum of THREE roles that best match the candidate. For each role, provide: Role name, Likelihood percentage and a Rationalization within 40 words.\nIf the match is weak, still return the best-available role from the sheet with a lower likelihood percentage.\n\nSecondly, you are supposed to compare the given inputs with the corresponding fields in the \"Already Hired\" Sheet attached as tool. \nYou must return ONE role that best matches the candidate. For the role, provide: Job Role, Similarity percentage and a Reason within 40 words.\nIf the match is weak, still return the best-available role from the sheet with a lower likelihood percentage."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -348,
+        -40
+      ],
+      "id": "fbbd5463-3ec7-4474-a610-246ca0910bf2",
+      "name": "AI Agent2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Scraper",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract from Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from Resume": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Scraper": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Candidate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidate Data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI 1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Req": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Hired": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Similarity for all Client Req",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Full Client Req %": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Similarity Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Req1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Hired1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Similarity Check1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "eb7e1a17-f694-481b-9df7-d4491e80c487",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "498f468c22e291288b9acfaee5bb42b3a5a3494875f785b361de83e06acec5b6"
+  },
+  "id": "mV0pYGyjGPEyyond",
+  "tags": []
+}

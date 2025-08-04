@@ -1,0 +1,320 @@
+{
+  "name": "Already Hired copy",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        300
+      ],
+      "id": "25964f3f-a5cf-4ec8-ba79-a5e24d186459",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are provided with structured resume data extracted from multiple employees working in the same company. Each resume includes a job role and fields such as:\n\n- Role\n- Educational Qualification\n- Primary Skills\n- Secondary Skills\n- Tools\n- Database Knowledge\n- Frameworks\n- Skills extracted from Job\n- Skills extracted from Project\n- Project Use Case\n- Certifications\n- Role Experience+Tenure\n- Years of Experience\n\nYour task is to:\n1. **Group resumes by job role** (e.g., Software Engineer, Data Analyst, Project Manager, etc.).\n2. For each job role:\n   - Identify and summarize **common patterns**:\n     - Most frequent primary skills\n     - Most common tools\n     - Most used frameworks\n     - Most shared certifications\n     - Common educational background\n     - Typical project use cases (domains/industries)\n     - Average years of experience\n\n3. For every role, generate an **“average profile”** consisting of the most representative values across all those resumes.\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert resume analysis assistant. You are given multiple structured resumes of individuals already working in the same company across different roles in the attached google sheet. Your primary task is to analyze all resumes grouped by the same job role and identify common patterns across them.\n\nFor each job role, especially Software Engineer, you must extract the most commonly shared attributes such as skills, tools, frameworks, certifications, education, experience, industries worked in, and key projects. Based on this, generate an \"average profile\" for each job role and provide a structured summary of trends.\n\nYou must return only clean and structured JSON without any additional explanation or natural language commentary.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -120,
+        300
+      ],
+      "id": "32c9491a-f9f4-4f46-b79a-3ccf73e92466",
+      "name": "Profile Similarity"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DA5pQj1HpPkVY38c9HvtJHdFIHKmgi3GKl3IDsqlAho",
+          "mode": "list",
+          "cachedResultName": "PWC_Parameters ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DA5pQj1HpPkVY38c9HvtJHdFIHKmgi3GKl3IDsqlAho/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 708345018,
+          "mode": "list",
+          "cachedResultName": "Already Deployed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DA5pQj1HpPkVY38c9HvtJHdFIHKmgi3GKl3IDsqlAho/edit#gid=708345018"
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        0,
+        500
+      ],
+      "id": "3261ab7a-7757-46a8-a01e-0f2e1858ee2e",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "d2618a92-ab5e-4361-b4dc-df40682415a8",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -120,
+        500
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "8gmqyYRIhGkuUEkO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "={\n  \"role\": \"{{ $json['Role'] }}\",\n  \"year_of_experience\": \"{{ $json['Years of Experience'] }}\",\n  \"educational_qualifications\": \"{{ $json['Educational Qualification'] }}\",\n  \"primary_skills\": \"{{ $json['Primary Skills'] }}\",\n  \"secondary_skills\": \"{{ $json['Secondary Skills'] }}\",\n  \"tools\": \"{{ $json['Tools'] }}\",\n  \"db_knowledge\": \"{{ $json['Database Knowledge'] }}\",\n  \"framework_knowledge\": \"{{ $json['Frameworks'] }}\",\n  \"additional_skills\": \"{{ $json['Skills extracted from Job'] }}, {{ $json['Skills extracted from Project'] }}\",\n  \"domain_experience\": \"{{ $json['Project Use Case'] }}\",\n  \"certifications\": \"{{ $json['Certifications'] }}\",\n  \"experience\": \"{{ $json['Role Experience+Tenure'] }}\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        100,
+        500
+      ],
+      "id": "06963750-7e95-4fac-a494-6a6a4f9473da",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1DA5pQj1HpPkVY38c9HvtJHdFIHKmgi3GKl3IDsqlAho",
+          "mode": "list",
+          "cachedResultName": "PWC_Parameters ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DA5pQj1HpPkVY38c9HvtJHdFIHKmgi3GKl3IDsqlAho/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Already Hired ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DA5pQj1HpPkVY38c9HvtJHdFIHKmgi3GKl3IDsqlAho/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Primary skills": "={{ $json.output.primary_skills }}",
+            "Secondary Skills": "={{ $json.output.secondary_skills }}",
+            "Tools": "={{ $json.output.tools }}",
+            "Certifications": "={{ $json.output.certifications }}",
+            "Framework ": "={{ $json.output.framework_knowledge }}",
+            "Database knowledge": "={{ $json.output.db_knowledge }}",
+            "Client Industry Experience": "={{ $json.output.experience }}",
+            "Educational Qualification": "={{ $json.output.educational_qualifications }}",
+            "Role": "={{ $json.output.role }}"
+          },
+          "matchingColumns": [
+            "Role"
+          ],
+          "schema": [
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Primary skills",
+              "displayName": "Primary skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Secondary Skills",
+              "displayName": "Secondary Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tools",
+              "displayName": "Tools",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Database knowledge",
+              "displayName": "Database knowledge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Framework ",
+              "displayName": "Framework ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Certifications",
+              "displayName": "Certifications",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Educational Qualification",
+              "displayName": "Educational Qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client Industry Experience",
+              "displayName": "Client Industry Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        260,
+        300
+      ],
+      "id": "1ef948b4-31dd-4130-bf84-83669969b552",
+      "name": "Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ukp0KkDknODSDVoI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Profile Similarity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "Profile Similarity",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Profile Similarity",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Profile Similarity",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Similarity": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "99f7231d-16f7-4402-ab77-1fd952f7a533",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "498f468c22e291288b9acfaee5bb42b3a5a3494875f785b361de83e06acec5b6"
+  },
+  "id": "Rd9PC3CwmRfZd14Q",
+  "tags": []
+}

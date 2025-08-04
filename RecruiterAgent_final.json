@@ -1,0 +1,1337 @@
+{
+  "name": "RecruiterAgent_final",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Resume",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        340,
+        -20
+      ],
+      "id": "30c40481-b67d-4c4d-a357-d3af914af4a3",
+      "name": "Extract from File",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1480,
+        20
+      ],
+      "id": "be9f087f-7fdb-4cc2-ab72-c105c74db35f",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "options": {
+          "summarizationMethodAndPrompts": {
+            "values": {
+              "combineMapPrompt": "=Write a concise summary of the following:\n\nTelephone : {{ $json.output.Telephone }}\nCity : {{ $json.output.City }}\nEducational Qualification : {{ $json.output[\"Educational Qualification\"]}}\nJob History : {{ $('Qualifications').item.json.output['Job history'] }}\nSkills : {{ $json.output.Skills}}\n\n\nCONCISE SUMMARY:\nUse 15 words only. \nBe concise and conversational. Only mention facts, no need of any additional text asking for more info or any follow-up statements like \"Let me know if there is any other information you would like to extract\"",
+              "prompt": "=Write a concise summary of the following:\n\nTelephone : {{ $json.output.Telephone }}\nCity : {{ $json.output.City }}\nEducational Qualification : {{ $json.output[\"Educational Qualification\"]}}\nJob History : {{ $('Qualifications').item.json.output['Job history'] }}\nSkills : {{ $json.output.Skills}}\n\n\nCONCISE SUMMARY:\nUse 15 words only. \nBe concise and conversational. Only mention facts, no need of any additional text asking for more info or any follow-up statements like \"Let me know if there is any other information you would like to extract\""
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "typeVersion": 2.1,
+      "position": [
+        1660,
+        20
+      ],
+      "id": "3497dbf8-81a4-4b97-9f2b-dc4bb9d157dd",
+      "name": "Summarization Chain"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "128a42b8-633e-4834-812c-2e7b7c1fb50b",
+              "name": "profile_wanted",
+              "value": "Data Science Intern – Strategic Analytics Team\nCompany: NovaInsight Tech Solutions \nLocation: Remote / Bengaluru\nDuration: 3–6 months (Summer 2026)\n\nWe are seeking a highly motivated Data Science Intern with strong skills in Python, ML, EDA, and dashboarding to support our Strategic Analytics team. The ideal candidate should have hands-on experience in real-time data extraction, machine learning modeling, and visualization. This role is perfect for students in their 3rd or 4th year of B.Tech in Electronics, Computer Science, or related fields.\n\nKey Responsibilities:\n\nBuild predictive models (e.g., classification, time series forecasting) using Scikit-learn and Python\n\nConduct exploratory data analysis and generate insights using Pandas, Matplotlib, and Seaborn\n\nScrape and process structured data using Selenium or similar tools\n\nCreate interactive dashboards using Streamlit or Power BI\n\nCollaborate with analysts and engineers to present real-time e-commerce metrics\n\nRequired Skills:\n\nStrong foundation in Python, NumPy, Pandas, Matplotlib\n\nExperience with machine learning techniques such as Random Forest, Logistic Regression, ARIMA\n\nWorking knowledge of SQL and basic frontend visualization (Streamlit/Tableau)\n\nFamiliarity with GitHub and version control\n\nGood communication and presentation skills\n\nPreferred:\n\nPrior internship experience in analytics, e-commerce, or consulting domains\n\nExperience leading student-led tech/cultural initiatives\n\nInterest in community engagement or leadership programs",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2080,
+        20
+      ],
+      "id": "6171c14e-2825-4e24-8f0f-15786c5bf30d",
+      "name": "Job Description"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Extract from File').item.json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Telephone",
+              "type": "number",
+              "description": "The candidate's contact number, preferably in international format (e.g., +91...), extracted from the resume.",
+              "required": true
+            },
+            {
+              "name": "City",
+              "description": "The city or location mentioned in the resume as the candidate’s current place of residence.",
+              "required": true
+            },
+            {
+              "name": "Birthdate",
+              "description": "The candidate’s birthdate if explicitly stated in the resume, ideally in DD-MM-YYYY or YYYY format.",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm. \nOnly extract relevant information from the text. \nRespond only with a valid JSON object. \nDo not include any explanation, extra text, code formatting, or conversational message. \nDo not add phrases like “Let me know if you need more help.\" or \" Sure, here is a revised version of your JSON response, formatted to match the given JSON schema: ```json\"\nYou must always return valid JSON fenced by a markdown code block. Do not return any additional text.\n**Prompt example:**\n```text\nReturn only valid JSON. Do not include any explanation or markdown formatting. Do not wrap your response in triple backticks. The response must start and end with a single JSON object."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        -120
+      ],
+      "id": "fa42e04b-aee5-4ca6-9bdf-89342e0c9b32",
+      "name": "Personal Data"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Extract from File').item.json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Educational Qualification",
+              "description": "Summary of your academic career. The candidate's academic background including degrees, institutions, years, CGPA.",
+              "required": true
+            },
+            {
+              "name": "Job history",
+              "description": "Work history summary. Previous work or internship experience, roles held, responsibilities, and tools used.",
+              "required": true
+            },
+            {
+              "name": "Skills",
+              "description": "Extract the skills mentioned. Technical and soft skills, programming languages, tools, platforms the candidate is proficient in.",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm. \nOnly extract relevant information from the text. \nIf you do not know the value of an attribute asked to extract, you may omit the attribute's value. \nRespond only with a valid JSON object. \nDo not include any explanation, extra text, code formatting, or conversational message. \nDo not add phrases like “Let me know if you need more help.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        180
+      ],
+      "id": "4ef3a721-8d11-49a6-8677-98af2d166d76",
+      "name": "Qualifications"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        860
+      ],
+      "id": "74973e82-a0de-45f0-b903-fd352b75b240",
+      "name": "Wait1",
+      "webhookId": "cef88a01-5df0-494b-8aab-6f5db53868e7"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        1160
+      ],
+      "id": "c456d4f7-2985-4365-9af4-3ea43849e6f0",
+      "name": "Wait2",
+      "webhookId": "cef88a01-5df0-494b-8aab-6f5db53868e7"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        1040
+      ],
+      "id": "2c09fd25-9e4a-41c3-a20b-d97bcdc2c441",
+      "name": "Google Gemini Chat Model4",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "iSOHkLTjbKsSWq3c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Google Drive1').item.json.id }}",
+        "options": {
+          "systemMessage": "You are an AI Recruiter for the company, IBM. Rank all the resumes according to the job description given "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        860
+      ],
+      "id": "305db19b-dade-4a71-9014-9c308c144eb1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        1380
+      ],
+      "id": "4937a539-4ea6-4c72-8732-817ecef7a15a",
+      "name": "Google Gemini Chat Model5",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "iSOHkLTjbKsSWq3c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        1200
+      ],
+      "id": "0d5ca587-0aa6-496e-9670-c7c4b3ef35a1",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmCohere",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        180
+      ],
+      "id": "783ba519-cd9e-4b80-a067-4479c9f23f65",
+      "name": "Cohere Model2",
+      "credentials": {
+        "cohereApi": {
+          "id": "l0ug3849c21vSnxd",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        900
+      ],
+      "id": "a648188d-70b3-480e-b907-72d72770e91a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1o0VwPQFlOiXK90U4hwAQlYmNGtdN5aQ9",
+            "mode": "list",
+            "cachedResultName": "AI Recruiter Agent",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1o0VwPQFlOiXK90U4hwAQlYmNGtdN5aQ9"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        160,
+        900
+      ],
+      "id": "fd9b6498-f166-41dc-bc8f-3235d9f9126a",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "UmW0APIFASvH61XK",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        380,
+        900
+      ],
+      "id": "db3b8176-71ea-406b-b4b0-d0d5147aa5e8",
+      "name": "Google Drive1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "UmW0APIFASvH61XK",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Job Application",
+        "formDescription": "Please fill the following details.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Resume",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telephone (with country code)",
+              "fieldType": "number",
+              "placeholder": "Please add space after country code",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Birthdate",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Current Location",
+              "placeholder": "City, State, Country",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        -20
+      ],
+      "id": "c76a2729-88e4-4e95-bf17-387899360592",
+      "name": "On form submission",
+      "webhookId": "622c2b95-6143-41df-addf-6435a923d761"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"vote\": \"8\",\n\t\"consideration\": \"The candidate has a strong foundation in data science and relevant internships aligned with the job description.\" \n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3140,
+        980
+      ],
+      "id": "11e9da88-3e97-4dd1-8ceb-cd52e9fcd3bc",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2980,
+        900
+      ],
+      "id": "8a98299c-65ca-4b52-a236-d2108c31372f",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "mbqhPMf9fwL62m5h",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmCohere",
+      "typeVersion": 1,
+      "position": [
+        2920,
+        1000
+      ],
+      "id": "8c38e870-ac7b-4d76-b93c-368168a2341d",
+      "name": "Cohere Model3",
+      "credentials": {
+        "cohereApi": {
+          "id": "l0ug3849c21vSnxd",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Description  :\n{{ $json.profile_wanted }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert HR professional. Your task is to evaluate whether the candidate matches the job profile provided. Use logic in your backend or intermediate steps to evaluate the summary text and decide if it matches at least 70% of the job profile. Then, return only that simple JSON object — nothing else. If it doesn't match at least 70%, the output should return \"Not Accepted\". Return your response as a valid JSON object with 1 field: Either 1 word or 2 words only. It can only be one of two options : \"Accepted\" or \"Not Accepted\". Output example :{ \"Result\" : \"Not Accepted\"}. Strictly follow this format and return nothing else."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        3500,
+        760
+      ],
+      "id": "0edf1898-a3ab-496f-be4e-4d6122c694d6",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmCohere",
+      "typeVersion": 1,
+      "position": [
+        3500,
+        960
+      ],
+      "id": "dd2b38ef-8bb5-476a-9154-4bd456e7e4cd",
+      "name": "Cohere Model4",
+      "credentials": {
+        "cohereApi": {
+          "id": "l0ug3849c21vSnxd",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"Result\": {\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3700,
+        960
+      ],
+      "id": "2682d120-b848-4811-b36a-b9f4a37e0615",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"Result\": \"Accepted\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2500,
+        200
+      ],
+      "id": "3a7d175a-8f93-469a-9efc-a664791b93e9",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        200
+      ],
+      "id": "7fbf57c9-e48d-452d-8330-c45e1943c2e6",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "4wHqC1RLzwrJQRoH",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Description:\n {{ $json.profile_wanted }}\n\nCandidate Profile:\n{{ $('Summarization Chain').item.json.output.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert HR professional. Your task is to evaluate whether the candidate matches the job profile the company is looking for.\n\nEvaluate the candidate based on the provided job description and resume summary. Assign a numeric score from 1 to 10 — as a string — in the field \"vote\". Only numeric digits from \"1\" to \"10\" are allowed. No output like \"aye\" is allowed.\n\n\nYour response must be a valid JSON object with **only one field**: \"vote\".\n\nStrictly follow this format and return nothing else:\n\n{\n  \"vote\": \"8\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2440,
+        760
+      ],
+      "id": "5fe669a3-612c-4a5f-a3a8-c4fa74626894",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"vote\": {\n\t\t\t\"type\": \"number\"\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2620,
+        980
+      ],
+      "id": "32057019-ba05-4a8e-9971-856a52183d06",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2460,
+        980
+      ],
+      "id": "034389ba-8b6d-4c56-b118-d4f24be88573",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "4wHqC1RLzwrJQRoH",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Upload \nOnce form is submitted, the resume gets uploaded to a drive, which can be accessed later on by the recruiter.",
+        "height": 120,
+        "width": 360
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        280,
+        440
+      ],
+      "typeVersion": 1,
+      "id": "62cb9d3c-1fa5-4edf-b59f-1ceba4d6458c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Submit Form \nLink can be provided in the application form in which the applicant can enter their name, email and upload their resume in pdf format.",
+        "height": 140,
+        "width": 300
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -200
+      ],
+      "typeVersion": 1,
+      "id": "f5235c8c-83c0-4080-a217-b0b275b80e8d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        180
+      ],
+      "id": "a46576fc-011f-49c4-80bb-3c31bb87cfb6",
+      "name": "Edit Qualifications"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "95ac496b-1b95-42da-b6b8-0d3767ee8294",
+              "name": "telephone",
+              "value": "={{ $('On form submission').item.json['Telephone (with country code)'] }}",
+              "type": "number"
+            },
+            {
+              "id": "132c7387-58b1-46e4-9d9a-822db813f9f5",
+              "name": "city",
+              "value": "={{ $('On form submission').item.json['Current Location'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a3c198f5-f0b4-4a7d-9f6b-7a9e0d171519",
+              "name": "birthdate",
+              "value": "={{ $('On form submission').item.json.Birthdate }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        -120
+      ],
+      "id": "2ef3d4df-eb45-43f5-a503-4aa33dfa393d",
+      "name": "Edit Personal Data"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmCohere",
+      "typeVersion": 1,
+      "position": [
+        580,
+        1040
+      ],
+      "id": "87c27d61-ed97-4de4-aa8b-d651197b98be",
+      "name": "Cohere Model",
+      "credentials": {
+        "cohereApi": {
+          "id": "l0ug3849c21vSnxd",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        20
+      ],
+      "id": "31a9bae6-1d4e-46be-a0d1-50abcfea3fd0",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "4wHqC1RLzwrJQRoH",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmCohere",
+      "typeVersion": 1,
+      "position": [
+        820,
+        1080
+      ],
+      "id": "559fd059-98bf-4b09-9be3-209428e6b725",
+      "name": "Cohere Model1",
+      "credentials": {
+        "cohereApi": {
+          "id": "l0ug3849c21vSnxd",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        320
+      ],
+      "id": "6bfcc95c-fa9e-4044-aa16-b875887dc42d",
+      "name": "Groq Chat Model3",
+      "credentials": {
+        "groqApi": {
+          "id": "4wHqC1RLzwrJQRoH",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Personal Data \nData like phone number, current residing location and birthdate is extracted.",
+        "height": 80,
+        "width": 540
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        700,
+        -220
+      ],
+      "typeVersion": 1,
+      "id": "f0ecaeab-832b-429e-a3e2-4d9b48cd6e9c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Qualifications \nData like educational qualifications, job history and skills are extracted.",
+        "height": 80,
+        "width": 500
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        700,
+        340
+      ],
+      "typeVersion": 1,
+      "id": "fd86bb91-65bb-41fc-bd2b-1d56396008d3",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Resume",
+        "name": "={{ $('On form submission').item.json.Name }}.pdf",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1o0VwPQFlOiXK90U4hwAQlYmNGtdN5aQ9",
+          "mode": "list",
+          "cachedResultName": "AI Recruiter Agent",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1o0VwPQFlOiXK90U4hwAQlYmNGtdN5aQ9"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        380,
+        280
+      ],
+      "id": "4286b6b4-d56a-4290-ab7a-36a2f0f6d857",
+      "name": "Upload to Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "UmW0APIFASvH61XK",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1pjg48mMyGtpW9DujvTLNX0OjnGk6r1-cNiKQZCwFqhs",
+          "mode": "list",
+          "cachedResultName": "AI Recruiter",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pjg48mMyGtpW9DujvTLNX0OjnGk6r1-cNiKQZCwFqhs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 226473633,
+          "mode": "list",
+          "cachedResultName": "New 2.0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pjg48mMyGtpW9DujvTLNX0OjnGk6r1-cNiKQZCwFqhs/edit#gid=226473633"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "EDUCATION": "={{ $('Qualifications').item.json.output['Educational Qualification'] }}",
+            "JOB HISTORY": "={{ $('Qualifications').item.json.output['Job history'] }}",
+            "SKILLS": "={{ $('Qualifications').item.json.output.Skills }}",
+            "DATE": "={{  $now.format('dd/LL/yyyy') }}",
+            "NAME": "={{ $('On form submission').item.json.Name }}",
+            "EMAIL": "={{ $('On form submission').item.json.Email }}",
+            "RESULT": "={{ $json.output.Result }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DATE",
+              "displayName": "DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "RESULT",
+              "displayName": "RESULT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EMAIL",
+              "displayName": "EMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EDUCATION",
+              "displayName": "EDUCATION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "JOB HISTORY",
+              "displayName": "JOB HISTORY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SKILLS",
+              "displayName": "SKILLS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SUMMARY",
+              "displayName": "SUMMARY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2660,
+        20
+      ],
+      "id": "ee08363a-f637-4b4f-8c76-e0323a2b0f85",
+      "name": "Add to Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DyDDRkpHFyn25QMD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Merge and Summarize \nData extracted is merged and summarized using a Chat model (Cohere in this case).",
+        "height": 100,
+        "width": 420
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1480,
+        -100
+      ],
+      "typeVersion": 1,
+      "id": "6f8291e0-f2b1-4960-9ad1-3a115e07c5f2",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Job Profile\nConsists of the entire job description of the available position.",
+        "height": 120,
+        "width": 180
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2000,
+        -120
+      ],
+      "typeVersion": 1,
+      "id": "84112c9b-6f07-418b-9653-0ad815d040b2",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## HR Agent\nCompares both Job Description and the summarized resume description of the candidate and evaluates whether he can be accepted for the role or not.",
+        "height": 140,
+        "width": 300
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2260,
+        -140
+      ],
+      "typeVersion": 1,
+      "id": "85137aca-9d68-428f-bda0-722f4d777e4b",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Add to Google Sheets\nAdds all the details collected and the result of HR Expert into the sheet.",
+        "height": 100,
+        "width": 280
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2600,
+        -100
+      ],
+      "typeVersion": 1,
+      "id": "f160e82a-7b51-46c8-839a-790a85a995c0",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Description : \n{{ $json.profile_wanted }}\n\nCandidate Profile:\n{{ $('Summarization Chain').item.json.output.text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert HR professional. Your task is to evaluate whether the candidate matches the job profile the company is looking for.\n\nEvaluate the candidate based on the provided job description and resume summary. Assign a numeric score from 1 to 10 — as a string — in the field \"vote\". Only numeric digits from \"1\" to \"10\" are allowed. No output like \"aye\" is allowed.\n\nAdditionally, include a short explanation in the \"consideration\" field that justifies your rating.\n\nYour response must be a valid JSON object with **only two fields**: \"vote\" and \"consideration\".\n\nStrictly follow this format and return nothing else:\n\n{\n  \"vote\": \"8\",\n  \"consideration\": \"The candidate has relevant experience in Python and ML, and completed internships similar to the job requirements.\"\n}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2900,
+        760
+      ],
+      "id": "4e2af5d4-aed4-431f-bd72-76a09db25c5e",
+      "name": "HR Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Description:\n {{ $json.profile_wanted }}\n\nCandidate Profile:\n{{ $('Summarization Chain').item.json.output.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert HR professional. Your task is to evaluate whether the candidate matches the job profile provided. Use logic in your backend or intermediate steps to evaluate the summary text and decide if it matches the job profile. Then, return only that simple JSON object — nothing else. Return your response as a valid JSON object with one of two options : \"Accepted\" or \"Not Accepted\". \nOutput example is given - { \"Result\" : \"Accepted\"}. Strictly follow this format and return nothing else."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2280,
+        20
+      ],
+      "id": "98443b69-4f11-4f7b-ab0f-8917cf7ed9b7",
+      "name": "HR Expert"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Qualifications",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Personal Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarization Chain": {
+      "main": [
+        [
+          {
+            "node": "Job Description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job Description": {
+      "main": [
+        [
+          {
+            "node": "HR Expert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personal Data": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualifications": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Cohere Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Google Drive1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Upload to Drive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "HR Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cohere Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "HR Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cohere Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "HR Expert",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "HR Expert",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Qualifications": {
+      "main": [
+        [
+          {
+            "node": "Qualifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Personal Data": {
+      "main": [
+        [
+          {
+            "node": "Personal Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Personal Data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Qualifications",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HR Expert": {
+      "main": [
+        [
+          {
+            "node": "Add to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e48bd06d-3400-437c-80ff-064c57bd66cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d62c3be071688889dbb82f0f8dc297a7b49ffc12ac56686211a3833d17e6411b"
+  },
+  "id": "h1TmxNRUEUf1fbWh",
+  "tags": []
+}
